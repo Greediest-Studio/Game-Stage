@@ -1,17 +1,13 @@
 package net.darkhax.gamestages.data;
 
-import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.UUID;
-
-import com.google.common.base.Charsets;
-import com.google.common.io.Files;
-import com.google.gson.Gson;
 
 import net.darkhax.gamestages.GameStageHelper;
 import net.darkhax.gamestages.GameStages;
@@ -41,16 +37,6 @@ public class GameStageSaveHandler {
      * A map of fake player names to fake stage data.
      */
     private static final Map<String, FakePlayerData> FAKE_STAGE_DATA = new HashMap<>();
-    
-    /**
-     * The file to load fake player data from.
-     */
-    private static final File FAKE_PLAYER_STAGE_FILE = new File(new File("config"), "gameStagesFakePlayerData.json");
-    
-    /**
-     * Reusable instance of Gson for reading and writing json files.
-     */
-    private static final Gson GSON = new Gson();
     
     /**
      * A constant reference to empty stage data. This is used internally to improve memory
@@ -252,34 +238,18 @@ public class GameStageSaveHandler {
         }
     }
     
-    /**
-     * Reloads fake player data from the fake player json file.
-     */
+    /** Reload only the fake player lists from gamestages.cfg. */
     public static void reloadFakePlayers () {
-        
-        if (Configuration.debug.logDebug) {
-            GameStages.LOGGER.info("Reloading fakeplayers stage data from {}.", FAKE_PLAYER_STAGE_FILE.getName());
-        }
-        
-        FAKE_STAGE_DATA.clear();
-        
-        if (!FAKE_PLAYER_STAGE_FILE.exists()) {
-            return;
-        }
-        
-        try (BufferedReader reader = Files.newReader(FAKE_PLAYER_STAGE_FILE, Charsets.UTF_8)) {
-            
-            final FakePlayerData[] fakePlayers = GSON.fromJson(reader, FakePlayerData[].class);
-            Arrays.stream(fakePlayers).forEach(GameStageSaveHandler::addFakePlayer);
-        }
-        
-        catch (final IOException e) {
-            
-            GameStages.LOGGER.error("Could not read {}.", FAKE_PLAYER_STAGE_FILE.getName());
-            GameStages.LOGGER.catching(e);
-        }
+        Configuration.readFakePlayersFromDisk();
+        applyFakePlayerConfig();
     }
-    
+
+    public static void applyFakePlayerConfig () {
+        FAKE_STAGE_DATA.clear();
+        Configuration.fakePlayers.forEach((name, stages) ->
+                addFakePlayer(new FakePlayerData(name, new HashSet<>(Arrays.asList(stages)))));
+    }
+
     /**
      * Checks if the fake player is in the fake stage map.
      *

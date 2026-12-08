@@ -13,9 +13,9 @@ import mezz.jei.api.ingredients.IIngredientBlacklist;
 import mezz.jei.api.ingredients.IIngredientRegistry;
 import mezz.jei.api.ingredients.VanillaTypes;
 import net.darkhax.gamestages.GameStageHelper;
-import net.darkhax.gamestages.addons.itemstages.ConfigurationHandler;
 import net.darkhax.gamestages.addons.itemstages.ItemStages;
 import net.darkhax.gamestages.addons.itemstages.commands.CommandDumpJeiStages;
+import net.darkhax.gamestages.config.Configuration;
 import net.darkhax.gamestages.event.StagesSyncedEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.IReloadableResourceManager;
@@ -66,7 +66,7 @@ public class PluginItemStages implements IModPlugin {
     @SideOnly(Side.CLIENT)
     public static void syncHiddenItems (EntityPlayer player) {
 
-        if (player != null && player.getEntityWorld().isRemote && ingredientRegistry != null && ConfigurationHandler.hideRestrictionsInJEI) {
+        if (player != null && player.getEntityWorld().isRemote && ingredientRegistry != null && Configuration.itemStages.hideRestrictionsInJEI) {
 
             // JEI only allows blacklisting from the main client thread.
             if (!Minecraft.getMinecraft().isCallingFromMinecraftThread()) {

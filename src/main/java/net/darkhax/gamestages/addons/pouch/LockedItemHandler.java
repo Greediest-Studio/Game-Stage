@@ -2,7 +2,6 @@ package net.darkhax.gamestages.addons.pouch;
 
 import net.darkhax.gamestages.GameStageHelper;
 import net.darkhax.gamestages.Tags;
-import net.darkhax.gamestages.addons.itemstages.ConfigurationHandler;
 import net.darkhax.gamestages.addons.itemstages.ItemStages;
 import net.darkhax.gamestages.config.Configuration;
 import net.minecraft.entity.player.EntityPlayer;
@@ -40,7 +39,7 @@ public final class LockedItemHandler {
                 slot = !fullInventory && slot == inventory.currentItem ? armorStart : slot + 1) {
             boolean hand = slot == inventory.currentItem || slot >= offhandStart;
             boolean armor = slot >= armorStart && slot < offhandStart;
-            boolean equipmentRestricted = hand && !ConfigurationHandler.allowHoldingRestricted || armor && !ConfigurationHandler.allowEquipRestricted;
+            boolean equipmentRestricted = hand && !Configuration.itemStages.allowHoldingRestricted || armor && !Configuration.itemStages.allowEquipRestricted;
             if (!fullInventory && !equipmentRestricted) {
                 continue;
             }
@@ -49,7 +48,7 @@ public final class LockedItemHandler {
             if (stack.isEmpty()) {
                 continue;
             }
-            boolean checkEnchant = equipmentRestricted && (!hand || !ConfigurationHandler.allowHoldingRestrictedEnchant);
+            boolean checkEnchant = equipmentRestricted && (!hand || !Configuration.itemStages.allowHoldingRestrictedEnchant);
             String stage = getLockedStage(player, stack, checkEnchant);
             if (stage == null) {
                 continue;

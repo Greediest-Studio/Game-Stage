@@ -10,6 +10,7 @@ import com.google.common.collect.ListMultimap;
 
 import net.darkhax.gamestages.addons.itemstages.internal.ItemStackMap;
 import net.darkhax.gamestages.GameStageHelper;
+import net.darkhax.gamestages.config.Configuration;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.client.resources.I18n;
@@ -21,13 +22,11 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.util.text.TextFormatting;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent.BreakSpeed;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
@@ -86,16 +85,10 @@ public class ItemStages {
         player.sendStatusMessage(new TextComponentTranslation(TRANSLATE_ATTACK, stack.getDisplayName()), false);
     }
 
-    public void preInit (FMLPreInitializationEvent event) {
-
-        new ConfigurationHandler(new java.io.File(event.getModConfigurationDirectory(), "gamestages/itemstages.cfg"));
-        MinecraftForge.EVENT_BUS.register(this);
-    }
-
     @SubscribeEvent
     public void onPlayerDig (BreakSpeed event) {
 
-        if (!ConfigurationHandler.allowInteractRestricted && !event.getEntityPlayer().isCreative()) {
+        if (!Configuration.itemStages.allowInteractRestricted && !event.getEntityPlayer().isCreative()) {
 
             ItemStack heldItem = event.getEntityPlayer().getHeldItemMainhand();
 
@@ -115,7 +108,7 @@ public class ItemStages {
     @SubscribeEvent
     public void onPlayerAttack (AttackEntityEvent event) {
 
-        if (!ConfigurationHandler.allowInteractRestricted && !event.getEntityPlayer().isCreative()) {
+        if (!Configuration.itemStages.allowInteractRestricted && !event.getEntityPlayer().isCreative()) {
 
             final String stage = getEnchantStage(event.getEntityPlayer().getHeldItemMainhand());
 
@@ -133,7 +126,7 @@ public class ItemStages {
     @SubscribeEvent
     public void onPlayerInteract (PlayerInteractEvent event) {
 
-        if (event.isCancelable() && !ConfigurationHandler.allowInteractRestricted && !event.getEntityPlayer().isCreative()) {
+        if (event.isCancelable() && !Configuration.itemStages.allowInteractRestricted && !event.getEntityPlayer().isCreative()) {
 
             final String stage = getStage(event.getItemStack());
 
@@ -163,7 +156,7 @@ public class ItemStages {
             final String enchantStage = getEnchantStage(event.getItemStack());
 
             // Add message to items when the player doesn't have access to it.
-            if (itemsStage != null && !GameStageHelper.hasStage(player, itemsStage) && ConfigurationHandler.changeRestrictionTooltip) {
+            if (itemsStage != null && !GameStageHelper.hasStage(player, itemsStage) && Configuration.itemStages.changeRestrictionTooltip) {
 
                 event.getToolTip().clear();
                 event.getToolTip().add(TextFormatting.WHITE + getUnfamiliarName(event.getItemStack()));
@@ -172,7 +165,7 @@ public class ItemStages {
                 event.getToolTip().add(TextFormatting.RED + I18n.format(TRANSLATE_INFO, itemsStage));
             }
 
-            if (enchantStage != null && !GameStageHelper.hasStage(player,enchantStage) && ConfigurationHandler.changeRestrictionTooltip) {
+            if (enchantStage != null && !GameStageHelper.hasStage(player,enchantStage) && Configuration.itemStages.changeRestrictionTooltip) {
 
                 event.getToolTip().add(" ");
                 event.getToolTip().add(TextFormatting.RED + "" + TextFormatting.ITALIC + I18n.format(TRANSLATE_ENCHANT_DESCRIPTION));

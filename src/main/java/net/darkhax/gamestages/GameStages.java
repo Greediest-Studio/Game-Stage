@@ -38,7 +38,6 @@ public class GameStages {
     public static final Logger LOGGER = LogManager.getLogger(Tags.MOD_NAME);
     public static final SimpleNetworkWrapper NETWORK = NetworkRegistry.INSTANCE.newSimpleChannel(Tags.MOD_ID);
     public static final CommandStageTree COMMAND = new CommandStageTree();
-    private final ItemStages itemStages = new ItemStages();
 
     @SidedProxy(clientSide = "net.darkhax.gamestages.proxy.GameStagesClient",
                 serverSide = "net.darkhax.gamestages.proxy.GameStagesServer")
@@ -50,12 +49,12 @@ public class GameStages {
         // Packets
         NETWORK.registerMessage(PacketSyncClient.Handler.class, PacketSyncClient.class, 0, Side.CLIENT);
         
-        GameStageSaveHandler.reloadFakePlayers();
+        GameStageSaveHandler.applyFakePlayerConfig();
         
         LootConditionManager.registerCondition(new LootConditionStaged.Serializer());
         DimensionStages.register();
         MobStages.register();
-        itemStages.preInit(event);
+        MinecraftForge.EVENT_BUS.register(new ItemStages());
         MinecraftForge.EVENT_BUS.register(new OreTiersEventHandler());
         proxy.preInit();
 
