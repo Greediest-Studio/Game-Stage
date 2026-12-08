@@ -1,5 +1,6 @@
 package net.darkhax.gamestages.addons.itemstages;
 
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -8,14 +9,33 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.oredict.OreDictionary;
 
 public final class ItemStageIndex {
 
     private static final int WILDCARD = OreDictionary.WILDCARD_VALUE;
     private final Map<Item, Int2ObjectOpenHashMap<Rules>> items = new IdentityHashMap<>();
+    private final Map<Item, Int2ObjectOpenHashMap<Rules>> modExclusions = new IdentityHashMap<>();
+    private final Map<String, ModRule> mods = new HashMap<>();
 
     public void put (ItemStack stack, String stage) {
+
+        put(items, stack, stage);
+    }
+
+    public void putMod (String modId, String stage, Iterable<ItemStack> overrides) {
+
+        final ModRule rule = new ModRule(stage);
+        for (final ItemStack override : overrides) {
+            if (modId.equals(namespace(override.getItem()))) {
+                put(rule.overrides, override, stage);
+            }
+        }
+        mods.put(modId, rule);
+    }
+
+    private static void put (Map<Item, Int2ObjectOpenHashMap<Rules>> items, ItemStack stack, String stage) {
 
         final Int2ObjectOpenHashMap<Rules> variants = items.computeIfAbsent(stack.getItem(), item -> new Int2ObjectOpenHashMap<>(2));
         final int metadata = stack.getMetadata();
@@ -39,6 +59,7 @@ public final class ItemStageIndex {
 
     public void remove (ItemStack stack) {
 
+        put(modExclusions, stack, "");
         final Item item = stack.getItem();
         final Int2ObjectOpenHashMap<Rules> variants = items.get(item);
         if (variants == null) {
@@ -68,7 +89,27 @@ public final class ItemStageIndex {
             return null;
         }
 
-        final Int2ObjectOpenHashMap<Rules> variants = items.get(stack.getItem());
+        final Item item = stack.getItem();
+        final String explicit = match(items.get(item), stack);
+        if (explicit != null || mods.isEmpty()) {
+            return explicit;
+        }
+
+        final ModRule mod = mods.get(namespace(item));
+        if (mod == null || match(modExclusions.get(item), stack) != null || match(mod.overrides.get(item), stack) != null) {
+            return null;
+        }
+        return mod.stage;
+    }
+
+    private static String namespace (Item item) {
+
+        final ResourceLocation name = item.getRegistryName();
+        return name == null ? null : name.getNamespace();
+    }
+
+    private static String match (Int2ObjectOpenHashMap<Rules> variants, ItemStack stack) {
+
         if (variants == null) {
             return null;
         }
@@ -97,6 +138,16 @@ public final class ItemStageIndex {
 
         final NBTTagCompound tag = stack.getTagCompound();
         return tag == null || tag.isEmpty() ? null : tag;
+    }
+
+    private static final class ModRule {
+
+        private final String stage;
+        private final Map<Item, Int2ObjectOpenHashMap<Rules>> overrides = new IdentityHashMap<>();
+
+        private ModRule (String stage) {
+            this.stage = stage;
+        }
     }
 
     private static final class Rules {

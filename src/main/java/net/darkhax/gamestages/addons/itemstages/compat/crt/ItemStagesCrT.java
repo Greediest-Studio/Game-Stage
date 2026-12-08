@@ -1,14 +1,18 @@
 package net.darkhax.gamestages.addons.itemstages.compat.crt;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 import crafttweaker.CraftTweakerAPI;
 import crafttweaker.annotations.ZenRegister;
 import crafttweaker.api.enchantments.IEnchantment;
 import crafttweaker.api.enchantments.IEnchantmentDefinition;
 import crafttweaker.api.item.IIngredient;
+import crafttweaker.api.item.IItemStack;
 import crafttweaker.api.liquid.ILiquidStack;
-import net.minecraft.init.Items;
-import net.minecraft.item.Item;
-import net.minecraftforge.fml.common.registry.ForgeRegistries;
+import crafttweaker.api.minecraft.CraftTweakerMC;
+import net.minecraft.item.ItemStack;
 import stanhebben.zenscript.annotations.ZenClass;
 import stanhebben.zenscript.annotations.ZenMethod;
 
@@ -31,16 +35,19 @@ public class ItemStagesCrT {
     @ZenMethod
     public static void stageModItems (String stage, String modid) {
 
-        for (final Item item : ForgeRegistries.ITEMS.getValuesCollection()) {
-            if (!item.getRegistryName().getNamespace().equals(modid)) {
-                continue;
-            }
+        stageModItems(stage, modid, Collections.emptyList());
+    }
 
-            if (item != null && item != Items.AIR) {
+    public static void stageModItems (String stage, String modid, Iterable<IItemStack> overrides) {
 
-                CraftTweakerAPI.apply(new ActionAddItemRestriction(stage, item));
+        final List<ItemStack> stacks = new ArrayList<>();
+        for (final IItemStack override : overrides) {
+            final ItemStack stack = CraftTweakerMC.getItemStack(override);
+            if (!stack.isEmpty()) {
+                stacks.add(stack.copy());
             }
         }
+        CraftTweakerAPI.apply(new ActionStageModItems(stage, modid, stacks));
     }
 
     @ZenMethod

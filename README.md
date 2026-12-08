@@ -1,3 +1,9 @@
+## Mod-wide item stages
+
+`mods.ItemStages.stageModItems` and ZenStages `addModId` set a fallback stage for the item registry namespace. Each call replaces that namespace's previous fallback and does not enumerate item variants. Explicit item rules take precedence, including explicit metadata wildcards.
+
+`removeItemStage` also excludes matching items from the namespace fallback, even if it is registered later. Use exact metadata to exclude one variant, or `:*` without NBT to exclude the whole item. An exclusion with NBT matches stacks that contain the specified tags. ZenStages local and global item overrides also exclude stacks from its fallback. Explicit item, enchantment, and recipe restrictions still apply independently.
+
 ## TemplateDevEnv
 _For Kotlin see [TemplateDevEnvKt](https://github.com/CleanroomMC/TemplateDevEnvKt)_
 
