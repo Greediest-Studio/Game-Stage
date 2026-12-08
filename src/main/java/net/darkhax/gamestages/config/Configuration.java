@@ -10,6 +10,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 @Config(modid = "gamestages")
 public class Configuration {
     public static Debug debug = new Debug();
+    public static RecipeStages recipeStages = new RecipeStages();
     
     @SubscribeEvent
     public static void onConfigChangedEvent (ConfigChangedEvent.OnConfigChangedEvent event) {
@@ -20,6 +21,14 @@ public class Configuration {
         ConfigManager.sync("gamestages", Config.Type.INSTANCE);
     }
     
+    public static class RecipeStages {
+        @Config.Comment("Show the required stage on recipe entries in JEI.")
+        public boolean showStageName = true;
+
+        @Config.Comment("Show locked recipe entries in JEI.")
+        public boolean showRecipe = false;
+    }
+
     public static class Debug {
         @Config.Comment("Debug logging for any kind of syncing or changes to a players stage.")
         @Config.Name("Log Debug Data")

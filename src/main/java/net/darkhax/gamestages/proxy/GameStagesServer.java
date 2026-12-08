@@ -6,6 +6,11 @@ import net.minecraft.entity.player.EntityPlayer;
 
 public class GameStagesServer {
 
+    public EntityPlayer getClientPlayer () {
+
+        return null;
+    }
+
     public void syncClientStages (String[] stages) {
 
         // Only the client proxy handles incoming stage data.

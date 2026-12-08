@@ -3,6 +3,9 @@ package net.darkhax.gamestages;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import net.darkhax.gamestages.addons.dimstages.DimensionStages;
+import net.darkhax.gamestages.addons.mobstages.MobStages;
+import net.darkhax.gamestages.addons.recipestages.RecipeStages;
 import net.darkhax.gamestages.addons.tconstruct.TinkerStages;
 import net.darkhax.gamestages.commands.CommandStageTree;
 import net.darkhax.gamestages.data.GameStageSaveHandler;
@@ -14,13 +17,16 @@ import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.Mod.EventHandler;
 import net.minecraftforge.fml.common.SidedProxy;
+import net.minecraftforge.fml.common.event.FMLLoadCompleteEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
 import net.minecraftforge.fml.common.network.simpleimpl.SimpleNetworkWrapper;
 import net.minecraftforge.fml.relauncher.Side;
 
-@Mod(modid = Tags.MOD_ID, name = Tags.MOD_NAME, version = Tags.VERSION, dependencies = "after:tconstruct")
+@Mod(   modid = Tags.MOD_ID,
+        name = Tags.MOD_NAME,
+        version = Tags.VERSION)
 public class GameStages {
 
     public static final Logger LOGGER = LogManager.getLogger(Tags.MOD_NAME);
@@ -43,10 +49,22 @@ public class GameStages {
         GameStageSaveHandler.reloadFakePlayers();
         
         LootConditionManager.registerCondition(new LootConditionStaged.Serializer());
+        DimensionStages.register();
+        MobStages.register();
+
+        if (Loader.isModLoaded("crafttweaker")) {
+            RecipeStages.register();
+        }
 
         if (Loader.isModLoaded("tconstruct")) {
             TinkerStages.register();
         }
+    }
+
+    @EventHandler
+    public void loadComplete (FMLLoadCompleteEvent event) {
+
+        MobStages.validateRules();
     }
 
     @EventHandler

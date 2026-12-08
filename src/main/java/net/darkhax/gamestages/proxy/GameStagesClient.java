@@ -15,6 +15,12 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class GameStagesClient extends GameStagesServer {
 
     @Override
+    public EntityPlayer getClientPlayer () {
+
+        return Minecraft.getMinecraft().player;
+    }
+
+    @Override
     public void syncClientStages (String[] stages) {
 
         Minecraft.getMinecraft().addScheduledTask( () -> {
