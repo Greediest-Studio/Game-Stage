@@ -4,7 +4,10 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import net.darkhax.gamestages.addons.dimstages.DimensionStages;
+import net.darkhax.gamestages.addons.itemstages.ItemStages;
 import net.darkhax.gamestages.addons.mobstages.MobStages;
+import net.darkhax.gamestages.addons.orestages.OreTiersEventHandler;
+import net.darkhax.gamestages.addons.orestages.compat.theoneprobe.TOPCompatibility;
 import net.darkhax.gamestages.addons.recipestages.RecipeStages;
 import net.darkhax.gamestages.addons.tconstruct.TinkerStages;
 import net.darkhax.gamestages.addons.zenstages.common.command.Commands;
@@ -14,6 +17,7 @@ import net.darkhax.gamestages.packet.PacketSyncClient;
 import net.darkhax.gamestages.proxy.GameStagesServer;
 import net.darkhax.gamestages.world.storage.loot.conditions.LootConditionStaged;
 import net.minecraft.world.storage.loot.conditions.LootConditionManager;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.Mod.EventHandler;
@@ -33,10 +37,8 @@ public class GameStages {
     public static final Logger LOGGER = LogManager.getLogger(Tags.MOD_NAME);
     public static final SimpleNetworkWrapper NETWORK = NetworkRegistry.INSTANCE.newSimpleChannel(Tags.MOD_ID);
     public static final CommandStageTree COMMAND = new CommandStageTree();
-    
-    /**
-     * If you're not me (Darkhax), don't make any calls to the proxy!!!
-     */
+    private final ItemStages itemStages = new ItemStages();
+
     @SidedProxy(clientSide = "net.darkhax.gamestages.proxy.GameStagesClient",
                 serverSide = "net.darkhax.gamestages.proxy.GameStagesServer")
     public static GameStagesServer proxy;
@@ -52,6 +54,13 @@ public class GameStages {
         LootConditionManager.registerCondition(new LootConditionStaged.Serializer());
         DimensionStages.register();
         MobStages.register();
+        itemStages.preInit(event);
+        MinecraftForge.EVENT_BUS.register(new OreTiersEventHandler());
+        proxy.preInit();
+
+        if (Loader.isModLoaded("theoneprobe")) {
+            TOPCompatibility.load();
+        }
 
         if (Loader.isModLoaded("crafttweaker")) {
             RecipeStages.register();
@@ -66,6 +75,8 @@ public class GameStages {
     public void loadComplete (FMLLoadCompleteEvent event) {
 
         MobStages.validateRules();
+        ItemStages.initializeIndexes();
+        proxy.loadComplete();
     }
 
     @EventHandler

@@ -4,7 +4,7 @@ import net.darkhax.gamestages.addons.recipestages.handlers.Recipes;
 import crafttweaker.CraftTweakerAPI;
 import crafttweaker.api.item.IIngredient;
 import crafttweaker.api.liquid.ILiquidStack;
-import net.darkhax.itemstages.compat.crt.ItemStagesCrT;
+import net.darkhax.gamestages.addons.itemstages.compat.crt.ItemStagesCrT;
 
 /**
  * Ingredient Type

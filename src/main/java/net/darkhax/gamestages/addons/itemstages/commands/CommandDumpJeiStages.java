@@ -1,0 +1,39 @@
+package net.darkhax.gamestages.addons.itemstages.commands;
+
+import mezz.jei.Internal;
+import mezz.jei.api.recipe.IRecipeCategory;
+import net.minecraft.command.CommandBase;
+import net.minecraft.command.CommandException;
+import net.minecraft.command.ICommandSender;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.text.TextComponentString;
+
+public class CommandDumpJeiStages extends CommandBase {
+
+    @Override
+    public String getName () {
+
+        return "jeicategories";
+    }
+
+    @Override
+    public int getRequiredPermissionLevel () {
+
+        return 0;
+    }
+
+    @Override
+    public String getUsage (ICommandSender sender) {
+
+        return "/jeicategories";
+    }
+
+    @Override
+    public void execute (MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+
+        for (final IRecipeCategory<?> cetegory : Internal.getRuntime().getRecipeRegistry().getRecipeCategories()) {
+
+            sender.sendMessage(new TextComponentString("Id: " + cetegory.getUid() + " Mod: " + cetegory.getModName() + " Title: " + cetegory.getTitle()));
+        }
+    }
+}

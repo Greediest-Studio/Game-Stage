@@ -2,7 +2,7 @@ package net.darkhax.gamestages.addons.zenstages.stager.type;
 
 import crafttweaker.CraftTweakerAPI;
 import crafttweaker.api.enchantments.IEnchantmentDefinition;
-import net.darkhax.itemstages.compat.crt.ItemStagesCrT;
+import net.darkhax.gamestages.addons.itemstages.compat.crt.ItemStagesCrT;
 
 public class TypeEnchantmentDefinition extends TypeBase<IEnchantmentDefinition> {
     public TypeEnchantmentDefinition(IEnchantmentDefinition enchantmentDefinition) {

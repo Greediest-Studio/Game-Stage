@@ -1,6 +1,6 @@
 package net.darkhax.gamestages.addons.zenstages.stager.type;
 
-import net.darkhax.orestages.compat.crt.OreTiersCrT;
+import net.darkhax.gamestages.addons.orestages.compat.crt.OreTiersCrT;
 
 public class TypeOreById extends TypeBase<String> {
     private String replacement;

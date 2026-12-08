@@ -6,7 +6,7 @@ import crafttweaker.CraftTweakerAPI;
 import crafttweaker.api.item.IIngredient;
 import crafttweaker.api.item.IItemStack;
 import crafttweaker.mc1120.item.MCItemStack;
-import net.darkhax.itemstages.compat.crt.ActionAddItemRestriction;
+import net.darkhax.gamestages.addons.itemstages.compat.crt.ActionAddItemRestriction;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;

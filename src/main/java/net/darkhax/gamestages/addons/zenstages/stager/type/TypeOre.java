@@ -2,7 +2,7 @@ package net.darkhax.gamestages.addons.zenstages.stager.type;
 
 import crafttweaker.api.item.IIngredient;
 import crafttweaker.api.item.IItemStack;
-import net.darkhax.orestages.compat.crt.OreTiersCrT;
+import net.darkhax.gamestages.addons.orestages.compat.crt.OreTiersCrT;
 
 /**
  * OreStages Type

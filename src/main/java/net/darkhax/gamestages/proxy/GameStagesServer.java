@@ -6,6 +6,12 @@ import net.minecraft.entity.player.EntityPlayer;
 
 public class GameStagesServer {
 
+    public void preInit () {
+    }
+
+    public void loadComplete () {
+    }
+
     public EntityPlayer getClientPlayer () {
 
         return null;

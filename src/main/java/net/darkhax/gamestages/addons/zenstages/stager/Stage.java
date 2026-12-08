@@ -421,11 +421,7 @@ public class Stage {
      */
     void validateDependencies() {
         for (TypeBase entry : stagedEntries) {
-            if (entry instanceof TypeIngredient || entry instanceof TypeMod || entry instanceof TypeEnchantment || entry instanceof TypeEnchantmentDefinition) {
-                requireMod("itemstages");
-            } else if (entry instanceof TypeOre || entry instanceof TypeOreById) {
-                requireMod("orestages");
-            } else if (entry instanceof TypeTinker) {
+            if (entry instanceof TypeTinker) {
                 requireMod("tconstruct");
             }
         }

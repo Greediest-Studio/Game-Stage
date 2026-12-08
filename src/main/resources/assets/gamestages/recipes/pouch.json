@@ -1,0 +1,26 @@
+{
+  "conditions": [{
+    "type": "minecraft:item_exists",
+    "item": "gamestages:pouch"
+  }],
+  "type": "forge:ore_shaped",
+  "pattern": [
+    "   ",
+    "LGL",
+    " L "
+  ],
+  "key": {
+    "L": {
+      "ore": "leather",
+      "type": "forge:ore_dict"
+    },
+    "G": {
+      "ore": "ingotGold",
+      "type": "forge:ore_dict"
+    }
+  },
+  "result": {
+    "item": "gamestages:pouch",
+    "count": 1
+  }
+}
