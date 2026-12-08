@@ -7,6 +7,7 @@ import net.darkhax.gamestages.addons.dimstages.DimensionStages;
 import net.darkhax.gamestages.addons.mobstages.MobStages;
 import net.darkhax.gamestages.addons.recipestages.RecipeStages;
 import net.darkhax.gamestages.addons.tconstruct.TinkerStages;
+import net.darkhax.gamestages.addons.zenstages.common.command.Commands;
 import net.darkhax.gamestages.commands.CommandStageTree;
 import net.darkhax.gamestages.data.GameStageSaveHandler;
 import net.darkhax.gamestages.packet.PacketSyncClient;
@@ -71,5 +72,8 @@ public class GameStages {
     public void serverStarting (FMLServerStartingEvent event) {
 
         event.registerServerCommand(COMMAND);
+        if (Loader.isModLoaded("crafttweaker")) {
+            event.registerServerCommand(new Commands());
+        }
     }
 }
