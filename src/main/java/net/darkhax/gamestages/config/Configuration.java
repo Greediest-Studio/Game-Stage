@@ -27,6 +27,9 @@ public class Configuration {
 
         @Config.Comment("Show locked recipe entries in JEI.")
         public boolean showRecipe = false;
+
+        @Config.Comment("Log individual output rules and recipe replacements in the CraftTweaker log.")
+        public boolean logRecipeDetails = false;
     }
 
     public static class Debug {

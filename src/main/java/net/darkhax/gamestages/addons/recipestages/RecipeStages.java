@@ -13,6 +13,12 @@ public final class RecipeStages {
 
     public static final List<IAction> LATE_ADDITIONS = new ArrayList<>();
     public static final List<IAction> LATE_REMOVALS = new ArrayList<>();
+    private static int replacedRecipes;
+
+    public static void recordReplacement () {
+
+        replacedRecipes++;
+    }
 
     public static void register () {
 
@@ -22,6 +28,8 @@ public final class RecipeStages {
     @SubscribeEvent
     public void onActionApply (ActionApplyEvent.Post event) {
 
+        final int replacementActions = LATE_REMOVALS.size();
+        replacedRecipes = 0;
         try {
             LATE_REMOVALS.forEach(CraftTweakerAPI::apply);
             LATE_ADDITIONS.forEach(CraftTweakerAPI::apply);
@@ -30,8 +38,13 @@ public final class RecipeStages {
             CraftTweakerAPI.logError("Problems while loading RecipeStages scripts!", exception);
         }
         finally {
+            final int completedReplacements = replacedRecipes;
             LATE_REMOVALS.clear();
             LATE_ADDITIONS.clear();
+            if (replacementActions > 0) {
+                CraftTweakerAPI.logInfo("[RecipeStages] Completed " + completedReplacements
+                        + " recipe replacements (" + replacementActions + " replacement actions queued).");
+            }
         }
     }
 }

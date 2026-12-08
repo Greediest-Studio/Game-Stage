@@ -1,6 +1,7 @@
 package net.darkhax.gamestages.addons.recipestages.handlers;
 
 import net.darkhax.gamestages.addons.recipestages.RecipeStages;
+import net.darkhax.gamestages.config.Configuration;
 import net.darkhax.gamestages.addons.recipestages.recipes.RecipeStage;
 import crafttweaker.*;
 import crafttweaker.annotations.ZenRegister;
@@ -228,7 +229,9 @@ public class Recipes {
         public void addOutput(String stage, IIngredient output) {
             List<IItemStack> outputsForStage = this.outputs.computeIfAbsent(stage, k -> new ArrayList<>());
             outputsForStage.addAll(output.getItems());
-            CraftTweakerAPI.logInfo("Adding: " + output + " to stage: \"" + stage + "\"");
+            if (Configuration.recipeStages.logRecipeDetails) {
+                CraftTweakerAPI.logInfo("Adding: " + output + " to stage: \"" + stage + "\"");
+            }
         }
 
         @Override
@@ -375,12 +378,15 @@ public class Recipes {
         IRecipe recipe = new RecipeStage(stage, iRecipe, shapeless, width, height);
         setRecipeRegistryName(recipe, registryName);
         ForgeRegistries.RECIPES.register(recipe);
+        RecipeStages.recordReplacement();
 
 
         if(iRecipe instanceof MCRecipeBase) {
             MCRecipeManager.recipesToAdd.removeIf(baseAddRecipe -> baseAddRecipe.getRecipe() == iRecipe);
         }
-        CraftTweakerAPI.logInfo("Replacing recipe: " + iRecipe.getRecipeOutput() + " new recipe: " + recipe);
+        if (Configuration.recipeStages.logRecipeDetails) {
+            CraftTweakerAPI.logInfo("Replacing recipe: " + iRecipe.getRecipeOutput() + " new recipe: " + recipe);
+        }
     }
 
     private static void setRecipeRegistryName(IRecipe recipe, ResourceLocation registryName) {
