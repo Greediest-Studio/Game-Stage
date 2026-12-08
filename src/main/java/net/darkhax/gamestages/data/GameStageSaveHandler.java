@@ -325,7 +325,7 @@ public class GameStageSaveHandler {
     }
     
     /**
-     * Gets data for a fake player. Real players should use {@link #getPlayerData(String)}.
+     * Gets data for a fake player. Real players should use .
      * Alternatively
      * {@link GameStageHelper#getPlayerData(net.minecraft.entity.player.EntityPlayer)} can be
      * used to automatically resolve players.

@@ -3,12 +3,14 @@ package net.darkhax.gamestages;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import net.darkhax.gamestages.addons.tconstruct.TinkerStages;
 import net.darkhax.gamestages.commands.CommandStageTree;
 import net.darkhax.gamestages.data.GameStageSaveHandler;
 import net.darkhax.gamestages.packet.PacketSyncClient;
 import net.darkhax.gamestages.proxy.GameStagesServer;
 import net.darkhax.gamestages.world.storage.loot.conditions.LootConditionStaged;
 import net.minecraft.world.storage.loot.conditions.LootConditionManager;
+import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.Mod.EventHandler;
 import net.minecraftforge.fml.common.SidedProxy;
@@ -18,7 +20,7 @@ import net.minecraftforge.fml.common.network.NetworkRegistry;
 import net.minecraftforge.fml.common.network.simpleimpl.SimpleNetworkWrapper;
 import net.minecraftforge.fml.relauncher.Side;
 
-@Mod(modid = Tags.MOD_ID, name = Tags.MOD_NAME, version = Tags.VERSION)
+@Mod(modid = Tags.MOD_ID, name = Tags.MOD_NAME, version = Tags.VERSION, dependencies = "after:tconstruct")
 public class GameStages {
 
     public static final Logger LOGGER = LogManager.getLogger(Tags.MOD_NAME);
@@ -41,6 +43,10 @@ public class GameStages {
         GameStageSaveHandler.reloadFakePlayers();
         
         LootConditionManager.registerCondition(new LootConditionStaged.Serializer());
+
+        if (Loader.isModLoaded("tconstruct")) {
+            TinkerStages.register();
+        }
     }
 
     @EventHandler
