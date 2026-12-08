@@ -31,7 +31,8 @@ import net.minecraftforge.fml.relauncher.Side;
 
 @Mod(   modid = Tags.MOD_ID,
         name = Tags.MOD_NAME,
-        version = Tags.VERSION)
+        version = Tags.VERSION,
+        dependencies = "required-client:mixinbooter@[11.0,)")
 public class GameStages {
 
     public static final Logger LOGGER = LogManager.getLogger(Tags.MOD_NAME);

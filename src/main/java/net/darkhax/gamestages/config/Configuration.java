@@ -44,11 +44,11 @@ public class Configuration {
     }
 
     public static class HardcoreItemStages {
-        @Config.Comment("Replace the models of locked items. CTM models are not wrapped.")
+        @Config.Comment("Show a question mark for locked items. CTM models keep their original appearance.")
         @Config.RequiresMcRestart
         public boolean hideUnknownItems = false;
 
-        @Config.Comment("Item IDs whose models are never hidden.")
+        @Config.Comment("Item or model IDs whose models are never hidden (namespace:path, regardless of variant).")
         @Config.RequiresMcRestart
         public String[] excludedItemsModels = {"draconicevolution:energy_storage_core"};
     }
