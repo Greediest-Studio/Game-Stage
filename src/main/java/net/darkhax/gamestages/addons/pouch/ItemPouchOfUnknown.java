@@ -13,9 +13,11 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.EnumRarity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumHand;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.text.Style;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.util.text.TextFormatting;
@@ -24,14 +26,15 @@ import net.minecraftforge.client.event.ModelRegistryEvent;
 import net.minecraftforge.client.model.ModelLoader;
 import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fml.common.Loader;
+import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraftforge.items.ItemHandlerHelper;
+import net.minecraftforge.oredict.ShapedOreRecipe;
 
 import javax.annotation.Nullable;
 import java.util.List;
-import java.util.Objects;
 
 import static net.darkhax.gamestages.addons.pouch.LockedItemHandler.isUnlocked;
 
@@ -39,13 +42,14 @@ import static net.darkhax.gamestages.addons.pouch.LockedItemHandler.isUnlocked;
 @net.minecraftforge.fml.common.Mod.EventBusSubscriber(modid = Tags.MOD_ID)
 public class ItemPouchOfUnknown extends Item {
 
+    private static final ResourceLocation POUCH_ID = new ResourceLocation("pouchofunknown", "pouch");
     private static ItemPouchOfUnknown registeredPouch;
 
     public static final String INVENTORY_TAG_NAME = "Inventory";
 
     ItemPouchOfUnknown() {
         this.setTranslationKey("gamestages.pouch");
-        this.setRegistryName(Tags.MOD_ID, "pouch");
+        this.setRegistryName(POUCH_ID);
         this.setMaxStackSize(1);
         this.setCreativeTab(CreativeTabs.MISC);
     }
@@ -60,6 +64,14 @@ public class ItemPouchOfUnknown extends Item {
         event.getRegistry().register(registeredPouch);
     }
 
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void registerRecipe(RegistryEvent.Register<IRecipe> event) {
+        if (registeredPouch != null) {
+            event.getRegistry().register(new ShapedOreRecipe(null, registeredPouch,
+                    "   ", "LGL", " L ", 'L', "leather", 'G', "ingotGold").setRegistryName(POUCH_ID));
+        }
+    }
+
     static boolean isPouch(ItemStack stack) {
         return !stack.isEmpty() && stack.getItem() == registeredPouch;
     }
@@ -72,7 +84,7 @@ public class ItemPouchOfUnknown extends Item {
     @SubscribeEvent
     public static void onModelReg(ModelRegistryEvent event) {
         if (registeredPouch != null) {
-            ModelLoader.setCustomModelResourceLocation(registeredPouch, 0, new ModelResourceLocation(Objects.requireNonNull(registeredPouch.getRegistryName()), "inventory"));
+            ModelLoader.setCustomModelResourceLocation(registeredPouch, 0, new ModelResourceLocation(POUCH_ID, "inventory"));
         }
     }
 
