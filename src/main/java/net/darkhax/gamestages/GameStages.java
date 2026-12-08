@@ -75,7 +75,6 @@ public class GameStages {
     public void loadComplete (FMLLoadCompleteEvent event) {
 
         MobStages.validateRules();
-        ItemStages.initializeIndexes();
         proxy.loadComplete();
     }
 

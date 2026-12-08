@@ -11,10 +11,6 @@ public class PouchConfig {
     @Config.Comment("Whether to show a message when a player drops an unknown item or puts it into the pouch. [default: true]")
     public boolean showMessage = true;
 
-    @Config.LangKey("pouchofunknown.config.ignore_nbt")
-    @Config.Comment("Ignore NBT")
-    public boolean ignoreNBT = true;
-
     @Config.RangeInt(min = 1, max = 4096)
     @Config.LangKey("pouchofunknown.config.pouch_capacity")
     @Config.Comment("The maximum stacks of items that a pouch can hold. [default: 540]")
@@ -28,12 +24,12 @@ public class PouchConfig {
 
     @Config.LangKey("pouchofunknown.config.destroy_item_without_pouch")
     @Config.Comment({
-            "Whether to destroy items immediately instead of throwing them if the player doesn't have a pouch. [default: false]"})
+            "When pouches are enabled, destroy locked items removed from inventory if there is no usable pouch or if it cannot hold the remainder. [default: false]"})
     public boolean destroyItemWithoutPouch = false;
 
     @Config.LangKey("pouchofunknown.config.pickup_event")
     @Config.Comment({
-            "If true, the player cannot pick up unknown items without a pouch. If set to false it will be put into your inventory and get thrown or destroyed. [default: true]"})
+            "Try to put locked ground pickups directly into a usable pouch. Without a usable pouch, normal pickup and the configured inventory scan apply. [default: true]"})
     public boolean enablePickupDetection = true;
 
     @Config.LangKey("pouchofunknown.config.disabled_stages")

@@ -1,0 +1,135 @@
+package net.darkhax.gamestages.addons.itemstages;
+
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraftforge.oredict.OreDictionary;
+
+public final class ItemStageIndex {
+
+    private static final int WILDCARD = OreDictionary.WILDCARD_VALUE;
+    private final Map<Item, Int2ObjectOpenHashMap<Rules>> items = new IdentityHashMap<>();
+
+    public void put (ItemStack stack, String stage) {
+
+        final Int2ObjectOpenHashMap<Rules> variants = items.computeIfAbsent(stack.getItem(), item -> new Int2ObjectOpenHashMap<>(2));
+        final int metadata = stack.getMetadata();
+        Rules rules = variants.get(metadata);
+        if (rules == null) {
+            rules = new Rules();
+            variants.put(metadata, rules);
+        }
+
+        final NBTTagCompound tag = ruleTag(stack);
+        if (tag == null) {
+            rules.plain = stage;
+        }
+        else {
+            if (rules.tagged == null) {
+                rules.tagged = new LinkedHashMap<>();
+            }
+            rules.tagged.put(tag.copy(), stage);
+        }
+    }
+
+    public void remove (ItemStack stack) {
+
+        final Item item = stack.getItem();
+        final Int2ObjectOpenHashMap<Rules> variants = items.get(item);
+        if (variants == null) {
+            return;
+        }
+
+        final int metadata = stack.getMetadata();
+        final NBTTagCompound tag = ruleTag(stack);
+        if (metadata == WILDCARD) {
+            variants.values().removeIf(rules -> rules.remove(tag));
+        }
+        else {
+            final Rules rules = variants.get(metadata);
+            if (rules != null && rules.remove(tag)) {
+                variants.remove(metadata);
+            }
+        }
+
+        if (variants.isEmpty()) {
+            items.remove(item);
+        }
+    }
+
+    public String get (ItemStack stack) {
+
+        if (stack.isEmpty()) {
+            return null;
+        }
+
+        final Int2ObjectOpenHashMap<Rules> variants = items.get(stack.getItem());
+        if (variants == null) {
+            return null;
+        }
+
+        final int metadata = stack.getMetadata();
+        final Rules exact = variants.get(metadata);
+        if (exact != null && exact.plain != null) {
+            return exact.plain;
+        }
+
+        final Rules wildcard = metadata == WILDCARD ? null : variants.get(WILDCARD);
+        if (wildcard != null && wildcard.plain != null) {
+            return wildcard.plain;
+        }
+
+        final NBTTagCompound tag = ruleTag(stack);
+        if (tag == null) {
+            return null;
+        }
+
+        final String stage = exact == null ? null : exact.matchTag(tag);
+        return stage != null || wildcard == null ? stage : wildcard.matchTag(tag);
+    }
+
+    private static NBTTagCompound ruleTag (ItemStack stack) {
+
+        final NBTTagCompound tag = stack.getTagCompound();
+        return tag == null || tag.isEmpty() ? null : tag;
+    }
+
+    private static final class Rules {
+
+        private String plain;
+        private Map<NBTTagCompound, String> tagged;
+
+        private boolean remove (NBTTagCompound tag) {
+
+            if (tag == null) {
+                plain = null;
+            }
+            else if (tagged != null) {
+                tagged.remove(tag);
+                if (tagged.isEmpty()) {
+                    tagged = null;
+                }
+            }
+
+            return plain == null && tagged == null;
+        }
+
+        private String matchTag (NBTTagCompound tag) {
+
+            if (tagged != null) {
+                for (final Map.Entry<NBTTagCompound, String> rule : tagged.entrySet()) {
+                    if (StageCompare.arePartiallySimilar(tag, rule.getKey())) {
+                        return rule.getValue();
+                    }
+                }
+            }
+
+            return null;
+        }
+    }
+}

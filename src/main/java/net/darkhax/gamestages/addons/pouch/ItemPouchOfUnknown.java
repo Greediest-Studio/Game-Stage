@@ -22,7 +22,6 @@ import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.World;
 import net.minecraftforge.client.event.ModelRegistryEvent;
 import net.minecraftforge.client.model.ModelLoader;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -34,7 +33,7 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Objects;
 
-import static net.darkhax.gamestages.addons.pouch.PouchOfUnknownEvents.isQualified;
+import static net.darkhax.gamestages.addons.pouch.LockedItemHandler.isUnlocked;
 
 
 @net.minecraftforge.fml.common.Mod.EventBusSubscriber(modid = Tags.MOD_ID)
@@ -59,11 +58,14 @@ public class ItemPouchOfUnknown extends Item {
 
         registeredPouch = Loader.isModLoaded("baubles") ? PouchBaublesCompat.createPouch() : new ItemPouchOfUnknown();
         event.getRegistry().register(registeredPouch);
-        MinecraftForge.EVENT_BUS.register(PouchOfUnknownEvents.class);
     }
 
     static boolean isPouch(ItemStack stack) {
         return !stack.isEmpty() && stack.getItem() == registeredPouch;
+    }
+
+    static boolean isRegistered() {
+        return registeredPouch != null;
     }
 
     @SideOnly(Side.CLIENT)
@@ -83,7 +85,7 @@ public class ItemPouchOfUnknown extends Item {
             int totalItemCount = 0;
             List<ItemStack> items = Util.getItems(stack);
             for (ItemStack newStack : items) {
-                if (!newStack.isEmpty() && isQualified(player, newStack, false)) {
+                if (!newStack.isEmpty() && isUnlocked(player, newStack)) {
                     canPickupItemCount++;
                 }
                 if (!newStack.isEmpty()) {
@@ -110,7 +112,7 @@ public class ItemPouchOfUnknown extends Item {
             boolean hasEmptySlot = pickUpAll || player.inventory.getFirstEmptyStack() >= 0;
             for (int i = items.size() - 1; i >= 0; i--) {
                 ItemStack current = items.get(i);
-                if (isQualified(player, current, false)) {
+                if (isUnlocked(player, current)) {
                     if (!current.isEmpty() && hasEmptySlot) {
                         dropCount++;
                         items.set(i, ItemStack.EMPTY);

@@ -7,10 +7,6 @@ import java.util.Map;
 
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.ListMultimap;
-import com.google.common.collect.Maps;
-import com.google.common.collect.Multimaps;
-import com.google.common.collect.SetMultimap;
-import com.google.common.collect.Sets;
 
 import net.darkhax.gamestages.addons.itemstages.internal.ItemStackMap;
 import net.darkhax.gamestages.GameStageHelper;
@@ -22,15 +18,10 @@ import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentData;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.inventory.EntityEquipmentSlot;
-import net.minecraft.inventory.EntityEquipmentSlot.Type;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.Tuple;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.living.LivingEvent.LivingUpdateEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent.BreakSpeed;
@@ -46,11 +37,9 @@ public class ItemStages {
 
     public static final org.apache.logging.log4j.Logger LOG = net.darkhax.gamestages.GameStages.LOGGER;
 
-    public static final ItemStackMap<String> ITEM_STAGES = new ItemStackMap<>(StageCompare.INSTANCE);
+    public static final ItemStageIndex ITEM_STAGES = new ItemStageIndex();
     public static final ItemStackMap<String> CUSTOM_NAMES = new ItemStackMap<>(StageCompare.INSTANCE);
 
-    public static final ListMultimap<String, ItemStack> SORTED_STAGES = ArrayListMultimap.create();
-    public static final SetMultimap<Item, Tuple<ItemStack, String>> SORTED_ITEM_STAGES = Multimaps.newSetMultimap(Maps.newIdentityHashMap(), Sets::newIdentityHashSet);
     public static final ListMultimap<String, FluidStack> FLUID_STAGES = ArrayListMultimap.create();
     public static final Map<EnchantmentData, String> ENCHANT_STAGES = new HashMap<>();
     public static final ListMultimap<String, String> tooltipStages = ArrayListMultimap.create();
@@ -58,18 +47,7 @@ public class ItemStages {
 
     public static String getStage (ItemStack stack) {
 
-        if (!stack.isEmpty()) {
-
-            for (final Tuple<ItemStack, String> entry : SORTED_ITEM_STAGES.get(stack.getItem())) {
-
-                if (StageCompare.INSTANCE.isValid(stack, entry.getFirst())) {
-
-                    return entry.getSecond();
-                }
-            }
-        }
-
-        return null;
+        return ITEM_STAGES.get(stack);
     }
 
     public static String getEnchantStage (ItemStack stack) {
@@ -98,7 +76,7 @@ public class ItemStages {
         return CUSTOM_NAMES.containsKey(stack) ? CUSTOM_NAMES.get(stack) : "Unfamiliar Item";
     }
 
-    private static void sendDropMessage (EntityPlayer player, ItemStack stack) {
+    public static void sendDropMessage (EntityPlayer player, ItemStack stack) {
 
         player.sendStatusMessage(new TextComponentTranslation(TRANSLATE_DROP, getUnfamiliarName(stack)), false);
     }
@@ -166,48 +144,6 @@ public class ItemStages {
         }
     }
 
-    @SubscribeEvent
-    public void onLivingUpdate (LivingUpdateEvent event) {
-
-        if (event.getEntity() instanceof EntityPlayer && !event.getEntityLiving().world.isRemote) {
-
-            final EntityPlayer player = (EntityPlayer) event.getEntityLiving();
-
-            // Exit early if creative mode.
-            if (player.isCreative()) {
-
-                return;
-            }
-
-            for (final EntityEquipmentSlot slot : EntityEquipmentSlot.values()) {
-
-                // Skips the item if the slot type was configured to be ignored.
-                if (ConfigurationHandler.allowHoldingRestricted && slot.getSlotType() == Type.HAND || ConfigurationHandler.allowEquipRestricted && slot.getSlotType() == Type.ARMOR) {
-
-                    continue;
-                }
-
-                final ItemStack stack = player.getItemStackFromSlot(slot);
-                final String stage = getStage(stack);
-
-                String enchantStage = null;
-
-                if (!ConfigurationHandler.allowHoldingRestrictedEnchant || !(slot.getSlotType() == Type.HAND)) {
-
-                    enchantStage = getEnchantStage(stack);
-                }
-
-                if ((stage != null && !GameStageHelper.hasStage(player, stage)) ||
-                        (enchantStage != null && !GameStageHelper.hasStage(player, enchantStage))) {
-
-                    player.setItemStackToSlot(slot, ItemStack.EMPTY);
-                    player.dropItem(stack, false);
-                    sendDropMessage(player, stack);
-                }
-            }
-        }
-    }
-
     private static final String TRANSLATE_DESCRIPTION = "tooltip.itemstages.description";
     private static final String TRANSLATE_ENCHANT_DESCRIPTION = "tooltip.itemstages.enchant";
     private static final String TRANSLATE_INFO = "tooltip.itemstages.info";
@@ -269,20 +205,6 @@ public class ItemStages {
                 }
             }
         }
-    }
-
-    public static void initializeIndexes () {
-
-        LOG.info("Sorting {} staged items.", ITEM_STAGES.size());
-        final long time = System.currentTimeMillis();
-
-        for (final Entry<ItemStack, String> entry : ITEM_STAGES.entrySet()) {
-
-            SORTED_STAGES.put(entry.getValue(), entry.getKey());
-            SORTED_ITEM_STAGES.put(entry.getKey().getItem(), new Tuple<>(entry.getKey(), entry.getValue()));
-        }
-
-        LOG.info("Sorting complete. Found {} stages. Took {}ms", SORTED_STAGES.keySet().size(), System.currentTimeMillis() - time);
     }
 
 }

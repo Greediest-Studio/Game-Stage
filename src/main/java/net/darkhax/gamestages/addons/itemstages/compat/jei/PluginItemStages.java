@@ -10,7 +10,6 @@ import mezz.jei.api.IModRegistry;
 import mezz.jei.api.IRecipeRegistry;
 import mezz.jei.api.JEIPlugin;
 import mezz.jei.api.ingredients.IIngredientBlacklist;
-import mezz.jei.api.ingredients.IIngredientHelper;
 import mezz.jei.api.ingredients.IIngredientRegistry;
 import mezz.jei.api.ingredients.VanillaTypes;
 import net.darkhax.gamestages.GameStageHelper;
@@ -34,15 +33,15 @@ public class PluginItemStages implements IModPlugin {
 
     public static IIngredientBlacklist blacklist;
     public static IIngredientRegistry ingredientRegistry;
-    public static IIngredientHelper<ItemStack> ingredientHelper;
     public static IRecipeRegistry recipeRegistry;
+    private static final List<ItemStack> hiddenItems = new ArrayList<>();
 
     @Override
     public void register (IModRegistry registry) {
 
         blacklist = registry.getJeiHelpers().getIngredientBlacklist();
         ingredientRegistry = registry.getIngredientRegistry();
-        ingredientHelper = ingredientRegistry.getIngredientHelper(VanillaTypes.ITEM);
+        hiddenItems.clear();
 
     }
 
@@ -67,7 +66,7 @@ public class PluginItemStages implements IModPlugin {
     @SideOnly(Side.CLIENT)
     public static void syncHiddenItems (EntityPlayer player) {
 
-        if (player != null && player.getEntityWorld().isRemote && ConfigurationHandler.hideRestrictionsInJEI) {
+        if (player != null && player.getEntityWorld().isRemote && ingredientRegistry != null && ConfigurationHandler.hideRestrictionsInJEI) {
 
             // JEI only allows blacklisting from the main client thread.
             if (!Minecraft.getMinecraft().isCallingFromMinecraftThread()) {
@@ -77,7 +76,6 @@ public class PluginItemStages implements IModPlugin {
                 return;
             }
 
-            ItemStages.LOG.info("Syncing {} items with JEI!.", ItemStages.ITEM_STAGES.size());
             final long time = System.currentTimeMillis();
 
             final Collection<ItemStack> itemBlacklist = new ArrayList<>();
@@ -85,22 +83,17 @@ public class PluginItemStages implements IModPlugin {
             final Collection<FluidStack> fluidBlacklist = new ArrayList<>();
             final Collection<FluidStack> fluidWhitelist = new ArrayList<>();
 
-            // Loops through all the known stages
-            for (final String key : ItemStages.SORTED_STAGES.keySet()) {
-
-                // Gets all items staged to the current stage.
-                final List<ItemStack> entries = ItemStages.SORTED_STAGES.get(key);
-
-                // If player has the stage, it is whitelisted.
-                if (GameStageHelper.hasStage(player, key)) {
-
-                    itemWhitelist.addAll(ingredientHelper.expandSubtypes(entries));
+            hiddenItems.removeIf(stack -> {
+                if (isLocked(player, stack)) {
+                    return false;
                 }
+                itemWhitelist.add(stack);
+                return true;
+            });
 
-                // If player doesn't have the stage, it is blacklisted.
-                else {
-
-                    itemBlacklist.addAll(ingredientHelper.expandSubtypes(entries));
+            for (final ItemStack stack : ingredientRegistry.getAllIngredients(VanillaTypes.ITEM)) {
+                if (isLocked(player, stack)) {
+                    itemBlacklist.add(stack);
                 }
             }
 
@@ -119,6 +112,7 @@ public class PluginItemStages implements IModPlugin {
 
             if (!itemBlacklist.isEmpty()) {
 
+                hiddenItems.addAll(itemBlacklist);
                 ingredientRegistry.removeIngredientsAtRuntime(VanillaTypes.ITEM, itemBlacklist);
             }
 
@@ -159,5 +153,11 @@ public class PluginItemStages implements IModPlugin {
 
             ItemStages.LOG.info("Finished JEI Sync, took " + (System.currentTimeMillis() - time) + "ms. " + itemBlacklist.size() + " hidden, " + itemWhitelist.size() + " shown.");
         }
+    }
+
+    private static boolean isLocked (EntityPlayer player, ItemStack stack) {
+
+        final String stage = ItemStages.getStage(stack);
+        return stage != null && !GameStageHelper.hasStage(player, stage);
     }
 }

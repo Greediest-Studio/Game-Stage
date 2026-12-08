@@ -13,6 +13,7 @@ public class Configuration {
     public static Debug debug = new Debug();
     public static RecipeStages recipeStages = new RecipeStages();
     public static HardcoreItemStages hardcoreItemStages = new HardcoreItemStages();
+    public static LockedItems lockedItems = new LockedItems();
     public static PouchConfig pouchOfUnknown = new PouchConfig();
     
     @SubscribeEvent
@@ -49,8 +50,10 @@ public class Configuration {
         @Config.Comment("Item IDs whose models are never hidden.")
         @Config.RequiresMcRestart
         public String[] excludedItemsModels = {"draconicevolution:energy_storage_core"};
+    }
 
-        @Config.Comment("Drop locked items from the entire inventory on the server. This can prevent the pouch from collecting those items later.")
-        public boolean dropUnknownItems = false;
+    public static class LockedItems {
+        @Config.Comment("Inventory slots checked for locked items: HANDS_AND_ARMOR or FULL_INVENTORY. A usable pouch is tried before dropping.")
+        public String dropScope = "HANDS_AND_ARMOR";
     }
 }

@@ -21,7 +21,7 @@ final class PouchBaublesCompat {
         if (baubles != null) {
             for (int slot = 0; slot < baubles.getSlots(); slot++) {
                 ItemStack stack = baubles.getStackInSlot(slot);
-                if (ItemPouchOfUnknown.isPouch(stack)) {
+                if (ItemPouchOfUnknown.isPouch(stack) && LockedItemHandler.isUnlocked(player, stack)) {
                     return stack;
                 }
             }
