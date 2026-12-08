@@ -15,6 +15,7 @@ public class Configuration {
     public static HardcoreItemStages hardcoreItemStages = new HardcoreItemStages();
     public static LockedItems lockedItems = new LockedItems();
     public static PouchConfig pouchOfUnknown = new PouchConfig();
+    public static TieredTooltips tieredTooltips = new TieredTooltips();
     
     @SubscribeEvent
     public static void onConfigChangedEvent (ConfigChangedEvent.OnConfigChangedEvent event) {
@@ -50,6 +51,11 @@ public class Configuration {
         @Config.Comment("Item IDs whose models are never hidden.")
         @Config.RequiresMcRestart
         public String[] excludedItemsModels = {"draconicevolution:energy_storage_core"};
+    }
+
+    public static class TieredTooltips {
+        @Config.Comment("Only apply tooltip colors once the player has unlocked the item's stage.")
+        public boolean respectLockedStages = true;
     }
 
     public static class LockedItems {

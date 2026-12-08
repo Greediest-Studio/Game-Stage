@@ -3,6 +3,7 @@ package net.darkhax.gamestages.proxy;
 import net.darkhax.gamestages.Tags;
 import net.darkhax.gamestages.addons.itemstages.compat.jei.PluginItemStages;
 import net.darkhax.gamestages.addons.orestages.OreStagesClient;
+import net.darkhax.gamestages.addons.tieredtooltips.TieredTooltipsClient;
 import net.darkhax.gamestages.data.GameStageSaveHandler;
 import net.darkhax.gamestages.data.IStageData;
 import net.darkhax.gamestages.data.StageData;
@@ -31,6 +32,7 @@ public class GameStagesClient extends GameStagesServer {
     public void loadComplete () {
 
         OreStagesClient.register();
+        MinecraftForge.EVENT_BUS.register(new TieredTooltipsClient());
         if (Loader.isModLoaded("jei")) {
             PluginItemStages.registerClientHooks();
         }

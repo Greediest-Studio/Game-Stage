@@ -4,6 +4,12 @@
 
 `removeItemStage` also excludes matching items from the namespace fallback, even if it is registered later. Use exact metadata to exclude one variant, or `:*` without NBT to exclude the whole item. An exclusion with NBT matches stacks that contain the specified tags. ZenStages local and global item overrides also exclude stacks from its fallback. Explicit item, enchantment, and recipe restrictions still apply independently.
 
+## Tiered Tooltips
+
+The built-in client integration supports the existing CraftTweaker call `mods.tieredtooltips.colorStage(stage, background, borderStart, borderEnd)`. Colors are six-digit RGB or eight-digit ARGB strings without a prefix. Tooltip colors use the same item stage lookup as item restrictions, including mod-wide fallbacks and exceptions.
+
+Keep the standalone Tiered Tooltips JAR disabled or remove it to avoid duplicate script registration. If you disabled `RespectLockedStages` in the old config, set `tieredtooltips.respectLockedStages` to `false` in the GameStages config.
+
 ## TemplateDevEnv
 _For Kotlin see [TemplateDevEnvKt](https://github.com/CleanroomMC/TemplateDevEnvKt)_
 
