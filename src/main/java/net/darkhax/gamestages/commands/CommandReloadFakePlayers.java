@@ -1,12 +1,12 @@
 package net.darkhax.gamestages.commands;
 
-import net.darkhax.bookshelf.command.Command;
 import net.darkhax.gamestages.data.GameStageSaveHandler;
+import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.server.MinecraftServer;
 
-public class CommandReloadFakePlayers extends Command {
+public class CommandReloadFakePlayers extends CommandBase {
     
     @Override
     public String getName () {

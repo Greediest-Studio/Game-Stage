@@ -5,6 +5,11 @@ import net.darkhax.gamestages.data.IStageData;
 import net.minecraft.entity.player.EntityPlayer;
 
 public class GameStagesServer {
+
+    public void syncClientStages (String[] stages) {
+
+        // Only the client proxy handles incoming stage data.
+    }
     
     public IStageData getPlayerData (EntityPlayer player) {
         

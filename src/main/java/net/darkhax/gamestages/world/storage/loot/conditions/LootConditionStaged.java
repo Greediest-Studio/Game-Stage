@@ -40,7 +40,7 @@ public class LootConditionStaged implements LootCondition {
         @Override
         public void serialize (JsonObject json, LootConditionStaged value, JsonSerializationContext context) {
             
-            json.addProperty("stage_name", Float.valueOf(value.stage));
+            json.addProperty("stage_name", value.stage);
         }
         
         @Override

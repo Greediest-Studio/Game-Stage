@@ -40,7 +40,7 @@ public class FakePlayerData implements IStageData {
     	
     	if (Configuration.debug.logDebug && !hasStage) {
     		
-    		GameStages.LOG.info("Fake player {} does not have stage {}. Thay do have {}.", fakePlayerName, stage, this.stages);
+            GameStages.LOGGER.info("Fake player {} does not have stage {}. Thay do have {}.", fakePlayerName, stage, this.stages);
     	}
     	
         return hasStage;

@@ -1,9 +1,8 @@
 package net.darkhax.gamestages;
 
-import net.darkhax.bookshelf.BookshelfRegistry;
-import net.darkhax.bookshelf.command.CommandTree;
-import net.darkhax.bookshelf.lib.LoggingHelper;
-import net.darkhax.bookshelf.network.NetworkHandler;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 import net.darkhax.gamestages.commands.CommandStageTree;
 import net.darkhax.gamestages.data.GameStageSaveHandler;
 import net.darkhax.gamestages.packet.PacketSyncClient;
@@ -14,14 +13,17 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.Mod.EventHandler;
 import net.minecraftforge.fml.common.SidedProxy;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
+import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
+import net.minecraftforge.fml.common.network.NetworkRegistry;
+import net.minecraftforge.fml.common.network.simpleimpl.SimpleNetworkWrapper;
 import net.minecraftforge.fml.relauncher.Side;
 
-@Mod(modid = Tags.MOD_ID, name = Tags.MOD_NAME, version = Tags.VERSION, dependencies = "required-after:bookshelf@[2.2.458,);")
+@Mod(modid = Tags.MOD_ID, name = Tags.MOD_NAME, version = Tags.VERSION)
 public class GameStages {
 
-    public static final LoggingHelper LOG = new LoggingHelper("gamestages");
-    public static final NetworkHandler NETWORK = new NetworkHandler("gamestages");
-    public static final CommandTree COMMAND = new CommandStageTree();
+    public static final Logger LOGGER = LogManager.getLogger(Tags.MOD_NAME);
+    public static final SimpleNetworkWrapper NETWORK = NetworkRegistry.INSTANCE.newSimpleChannel(Tags.MOD_ID);
+    public static final CommandStageTree COMMAND = new CommandStageTree();
     
     /**
      * If you're not me (Darkhax), don't make any calls to the proxy!!!
@@ -34,11 +36,16 @@ public class GameStages {
     public void preInit (FMLPreInitializationEvent event) {
         
         // Packets
-        NETWORK.register(PacketSyncClient.class, Side.CLIENT);
+        NETWORK.registerMessage(PacketSyncClient.Handler.class, PacketSyncClient.class, 0, Side.CLIENT);
         
-        BookshelfRegistry.addCommand(COMMAND);
         GameStageSaveHandler.reloadFakePlayers();
         
         LootConditionManager.registerCondition(new LootConditionStaged.Serializer());
+    }
+
+    @EventHandler
+    public void serverStarting (FMLServerStartingEvent event) {
+
+        event.registerServerCommand(COMMAND);
     }
 }

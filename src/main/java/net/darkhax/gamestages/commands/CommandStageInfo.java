@@ -2,9 +2,8 @@ package net.darkhax.gamestages.commands;
 
 import java.util.stream.Collectors;
 
-import net.darkhax.bookshelf.command.Command;
-import net.darkhax.bookshelf.util.PlayerUtils;
 import net.darkhax.gamestages.GameStageHelper;
+import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.entity.player.EntityPlayer;
@@ -12,7 +11,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextComponentTranslation;
 
-public class CommandStageInfo extends Command {
+public class CommandStageInfo extends CommandBase {
     
     @Override
     public String getName () {
@@ -24,6 +23,12 @@ public class CommandStageInfo extends Command {
     public int getRequiredPermissionLevel () {
         
         return 0;
+    }
+
+    @Override
+    public boolean checkPermission (MinecraftServer server, ICommandSender sender) {
+
+        return this.getRequiredPermissionLevel() <= 0 || super.checkPermission(server, sender);
     }
     
     @Override
@@ -60,12 +65,6 @@ public class CommandStageInfo extends Command {
     
     private static String getStages (EntityPlayer player) {
         
-        String stages = GameStageHelper.getPlayerData(player).getStages().stream().map(Object::toString).collect(Collectors.joining(", "));
-        
-        if (PlayerUtils.isPlayersBirthdate(player)) {
-            stages += ", HAPPY BIRTHDAY!";
-        }
-        
-        return stages;
+        return GameStageHelper.getPlayerData(player).getStages().stream().map(Object::toString).collect(Collectors.joining(", "));
     }
 }

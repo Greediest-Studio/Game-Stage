@@ -246,7 +246,7 @@ public class GameStageHelper {
         
         if (Configuration.debug.logDebug) {
             
-            GameStages.LOG.info("Syncing {} stages for {}.", info.getStages().size(), player.getName());
+            GameStages.LOGGER.info("Syncing {} stages for {}.", info.getStages().size(), player.getName());
         }
         
         GameStages.NETWORK.sendTo(new PacketSyncClient(info.getStages()), player);

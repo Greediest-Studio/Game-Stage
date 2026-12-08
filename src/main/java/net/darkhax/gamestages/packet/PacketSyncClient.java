@@ -2,28 +2,22 @@ package net.darkhax.gamestages.packet;
 
 import java.util.Collection;
 
-import net.darkhax.bookshelf.network.SerializableMessage;
-import net.darkhax.bookshelf.util.PlayerUtils;
-import net.darkhax.gamestages.data.GameStageSaveHandler;
-import net.darkhax.gamestages.data.StageData;
-import net.darkhax.gamestages.event.StagesSyncedEvent;
-import net.minecraft.client.Minecraft;
-import net.minecraftforge.common.MinecraftForge;
+import io.netty.buffer.ByteBuf;
+import net.darkhax.gamestages.GameStages;
+import net.minecraftforge.fml.common.network.ByteBufUtils;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
+import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
 
 /**
- * This packet is used to sync all of the stages from the server to the client. It must first
- * be requested by having the client send a request packet.
+ * This packet is used to sync all of the stages from the server to the client.
  */
-public class PacketSyncClient extends SerializableMessage {
+public class PacketSyncClient implements IMessage {
     
     /**
      * An array of all the stage names.
      */
-    public String[] stages;
+    public String[] stages = new String[0];
     
     public PacketSyncClient () {
         
@@ -36,22 +30,39 @@ public class PacketSyncClient extends SerializableMessage {
     }
     
     @Override
-    @SideOnly(Side.CLIENT)
-    public IMessage handleMessage (MessageContext context) {
-        
-        Minecraft.getMinecraft().addScheduledTask( () -> {
-            
-            GameStageSaveHandler.clientData = new StageData();
-            
-            // Re-add all stages
-            for (final String stageName : this.stages) {
-                
-                GameStageSaveHandler.clientData.addStage(stageName);
-            }
-            
-            MinecraftForge.EVENT_BUS.post(new StagesSyncedEvent(GameStageSaveHandler.clientData, PlayerUtils.getClientPlayer()));
-        });
-        
-        return null;
+    public void fromBytes (ByteBuf buf) {
+
+        final int count = buf.readInt();
+
+        // Every encoded string requires at least one byte for its length.
+        if (count < 0 || count > buf.readableBytes()) {
+            throw new IllegalArgumentException("Invalid stage count: " + count);
+        }
+
+        this.stages = new String[count];
+
+        for (int i = 0; i < count; i++) {
+            this.stages[i] = ByteBufUtils.readUTF8String(buf);
+        }
+    }
+
+    @Override
+    public void toBytes (ByteBuf buf) {
+
+        buf.writeInt(this.stages.length);
+
+        for (final String stage : this.stages) {
+            ByteBufUtils.writeUTF8String(buf, stage);
+        }
+    }
+
+    public static class Handler implements IMessageHandler<PacketSyncClient, IMessage> {
+
+        @Override
+        public IMessage onMessage (PacketSyncClient message, MessageContext context) {
+
+            GameStages.proxy.syncClientStages(message.stages);
+            return null;
+        }
     }
 }

@@ -1,13 +1,13 @@
 package net.darkhax.gamestages.data;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
-import net.darkhax.bookshelf.util.NBTUtils;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
+import net.minecraft.nbt.NBTTagString;
 import net.minecraftforge.common.util.Constants.NBT;
 
 public class StageData implements IStageData {
@@ -48,11 +48,11 @@ public class StageData implements IStageData {
     @Override
     public void readFromNBT (NBTTagCompound tag) {
         
-        final Collection<String> stages = NBTUtils.readCollection(new ArrayList<>(), tag.getTagList(TAG_STAGES, NBT.TAG_STRING), stage -> stage);
+        final NBTTagList stages = tag.getTagList(TAG_STAGES, NBT.TAG_STRING);
         
-        for (final String stage : stages) {
+        for (int i = 0; i < stages.tagCount(); i++) {
             
-            this.addStage(stage);
+            this.addStage(stages.getStringTagAt(i));
         }
     }
     
@@ -60,7 +60,13 @@ public class StageData implements IStageData {
     public NBTTagCompound writeToNBT () {
         
         final NBTTagCompound tag = new NBTTagCompound();
-        tag.setTag(TAG_STAGES, NBTUtils.writeCollection(this.getStages(), stage -> stage));
+        final NBTTagList stages = new NBTTagList();
+
+        for (final String stage : this.getStages()) {
+            stages.appendTag(new NBTTagString(stage));
+        }
+
+        tag.setTag(TAG_STAGES, stages);
         return tag;
     }
 }

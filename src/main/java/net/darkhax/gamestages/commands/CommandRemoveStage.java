@@ -2,8 +2,8 @@ package net.darkhax.gamestages.commands;
 
 import java.util.List;
 
-import net.darkhax.bookshelf.command.Command;
 import net.darkhax.gamestages.GameStageHelper;
+import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.command.WrongUsageException;
@@ -11,7 +11,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.text.TextComponentTranslation;
 
-public class CommandRemoveStage extends Command {
+public class CommandRemoveStage extends CommandBase {
     
     private final String command;
     private final boolean silent;

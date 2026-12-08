@@ -4,9 +4,7 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -15,13 +13,13 @@ import com.google.common.base.Charsets;
 import com.google.common.io.Files;
 import com.google.gson.Gson;
 
-import net.darkhax.bookshelf.util.NBTUtils;
 import net.darkhax.gamestages.GameStageHelper;
 import net.darkhax.gamestages.GameStages;
 import net.darkhax.gamestages.config.Configuration;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.CompressedStreamTools;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
 import net.minecraftforge.common.util.Constants.NBT;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
@@ -86,14 +84,14 @@ public class GameStageSaveHandler {
                 
                 if (Configuration.debug.logDebug) {
                     
-                    GameStages.LOG.info("Loaded {} stages for {}.", playerData.getStages().size(), event.getEntityPlayer().getName());
+                    GameStages.LOGGER.info("Loaded {} stages for {}.", playerData.getStages().size(), event.getEntityPlayer().getName());
                 }
             }
             
             catch (final IOException e) {
                 
-                GameStages.LOG.error("Could not read player data for {}.", event.getEntityPlayer().getName());
-                GameStages.LOG.catching(e);
+                GameStages.LOGGER.error("Could not read player data for {}.", event.getEntityPlayer().getName());
+                GameStages.LOGGER.catching(e);
             }
         }
         
@@ -127,21 +125,21 @@ public class GameStageSaveHandler {
                     CompressedStreamTools.write(tag, playerFile);
                     
                     if (Configuration.debug.logDebug) {
-                        GameStages.LOG.info("Saved {} stages for {}.", playerData.getStages().size(), event.getEntityPlayer().getName());
+                        GameStages.LOGGER.info("Saved {} stages for {}.", playerData.getStages().size(), event.getEntityPlayer().getName());
                     }
                 }
                 
                 catch (final IOException e) {
                     
-                    GameStages.LOG.error("Could not write player data for {}.", playerFile.getName());
-                    GameStages.LOG.catching(e);
+                    GameStages.LOGGER.error("Could not write player data for {}.", playerFile.getName());
+                    GameStages.LOGGER.catching(e);
                 }
             }
         }
         
         else {
         	
-        	GameStages.LOG.warn("Player {} did not have any data to save.", playerUUID);
+            GameStages.LOGGER.warn("Player {} did not have any data to save.", playerUUID);
         }
     }
     
@@ -224,12 +222,13 @@ public class GameStageSaveHandler {
                         // Look for unlocked stages
                         if (legacyData != null && legacyData.hasKey("UnlockedStages")) {
                             
-                            final Collection<String> legacyStages = NBTUtils.readCollection(new ArrayList<>(), legacyData.getTagList("UnlockedStages", NBT.TAG_STRING), stage -> stage);
+                            final NBTTagList legacyStages = legacyData.getTagList("UnlockedStages", NBT.TAG_STRING);
                             
                             // Restore the stages
-                            for (final String stage : legacyStages) {
+                            for (int i = 0; i < legacyStages.tagCount(); i++) {
                                 
-                                GameStages.LOG.info("Restoring legacy stage {} for player {}.", stage, uuid);
+                                final String stage = legacyStages.getStringTagAt(i);
+                                GameStages.LOGGER.info("Restoring legacy stage {} for player {}.", stage, uuid);
                                 modern.addStage(stage);
                             }
                         }
@@ -239,8 +238,8 @@ public class GameStageSaveHandler {
             
             catch (final IOException e) {
                 
-                GameStages.LOG.error("Could not read main player data for {}.", mainDataFile.getName());
-                GameStages.LOG.catching(e);
+                GameStages.LOGGER.error("Could not read main player data for {}.", mainDataFile.getName());
+                GameStages.LOGGER.catching(e);
             }
         }
         
@@ -248,7 +247,7 @@ public class GameStageSaveHandler {
             
             if (Configuration.debug.logDebug) {
                 
-                GameStages.LOG.info("Could not find legacy data for {}.", uuid);
+                GameStages.LOGGER.info("Could not find legacy data for {}.", uuid);
             }
         }
     }
@@ -259,7 +258,7 @@ public class GameStageSaveHandler {
     public static void reloadFakePlayers () {
         
         if (Configuration.debug.logDebug) {
-            GameStages.LOG.info("Reloading fakeplayers stage data from {}.", FAKE_PLAYER_STAGE_FILE.getName());
+            GameStages.LOGGER.info("Reloading fakeplayers stage data from {}.", FAKE_PLAYER_STAGE_FILE.getName());
         }
         
         FAKE_STAGE_DATA.clear();
@@ -276,8 +275,8 @@ public class GameStageSaveHandler {
         
         catch (final IOException e) {
             
-            GameStages.LOG.error("Could not read {}.", FAKE_PLAYER_STAGE_FILE.getName());
-            GameStages.LOG.catching(e);
+            GameStages.LOGGER.error("Could not read {}.", FAKE_PLAYER_STAGE_FILE.getName());
+            GameStages.LOGGER.catching(e);
         }
     }
     
@@ -304,7 +303,7 @@ public class GameStageSaveHandler {
         FAKE_STAGE_DATA.put(data.getFakePlayerName(), data);
         
         if (Configuration.debug.logDebug) {
-            GameStages.LOG.info("Adding fakeplayer {} with gamestages {}", data.getFakePlayerName(), data.getStages());
+            GameStages.LOGGER.info("Adding fakeplayer {} with gamestages {}", data.getFakePlayerName(), data.getStages());
         }
     }
     
@@ -321,7 +320,7 @@ public class GameStageSaveHandler {
         final FakePlayerData removedData = FAKE_STAGE_DATA.remove(fakePlayerName);
         
         if (removedData != null && Configuration.debug.logDebug) {
-            GameStages.LOG.info("Removing fakeplayer {} with gamestages {}", fakePlayerName, removedData.getStages());
+            GameStages.LOGGER.info("Removing fakeplayer {} with gamestages {}", fakePlayerName, removedData.getStages());
         }
     }
     
@@ -340,7 +339,7 @@ public class GameStageSaveHandler {
     	
     	if (Configuration.debug.logDebug && fakeData == FakePlayerData.DEFAULT ) {
     		
-    		GameStages.LOG.info("Could not find stage data for {}. Using default data.", fakePlayerName);
+            GameStages.LOGGER.info("Could not find stage data for {}. Using default data.", fakePlayerName);
     	}
     	
         return FAKE_STAGE_DATA.getOrDefault(fakePlayerName, FakePlayerData.DEFAULT);
