@@ -1,13 +1,12 @@
 package com.smd.gamestages.integration.crafttweaker.stages;
 
-import com.smd.gamestages.integration.crafttweaker.dimstages.ActionAddDimensionStage;
-import com.smd.gamestages.integration.crafttweaker.mobstages.ActionAddEntityStage;
-import com.smd.gamestages.integration.crafttweaker.orestages.ActionAddReplacement;
+import com.smd.gamestages.integration.crafttweaker.dimstages.DimensionStagesCrT;
+import com.smd.gamestages.integration.crafttweaker.mobstages.MobStagesCrT;
+import com.smd.gamestages.integration.crafttweaker.orestages.OreTiersCrT;
 import com.smd.gamestages.integration.crafttweaker.recipestages.Recipes;
 import com.smd.gamestages.integration.crafttweaker.stages.type.*;
 import com.smd.gamestages.integration.crafttweaker.stages.type.enums.TinkerType;
 import crafttweaker.CraftTweakerAPI;
-import crafttweaker.IAction;
 import crafttweaker.annotations.ZenRegister;
 import crafttweaker.api.enchantments.IEnchantment;
 import crafttweaker.api.enchantments.IEnchantmentDefinition;
@@ -24,7 +23,6 @@ import stanhebben.zenscript.annotations.ZenMethod;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -260,7 +258,7 @@ public class Stage {
 
     @ZenMethod
     public Stage addDimension(int dimension) {
-        addRegistration(RuleKind.DIMENSION, dimension, () -> new ActionAddDimensionStage(stage, dimension));
+        addRegistration(RuleKind.DIMENSION, dimension, () -> DimensionStagesCrT.addDimensionStage(stage, dimension));
 
         return this;
     }
@@ -310,7 +308,7 @@ public class Stage {
     @ZenMethod
     @SuppressWarnings("UnusedReturnValue")
     public Stage addMob(String mobName) {
-        addRegistration(RuleKind.MOB, mobName, () -> new ActionAddEntityStage(stage, mobName));
+        addRegistration(RuleKind.MOB, mobName, () -> MobStagesCrT.addStage(stage, mobName));
 
         return this;
     }
@@ -327,7 +325,7 @@ public class Stage {
     @ZenMethod
     @SuppressWarnings("UnusedReturnValue")
     public Stage addMob(String mobName, int dimensionId) {
-        addRegistration(RuleKind.MOB, mobName, () -> new ActionAddEntityStage(stage, mobName, dimensionId));
+        addRegistration(RuleKind.MOB, mobName, () -> MobStagesCrT.addStage(stage, mobName, dimensionId));
 
         return this;
     }
@@ -392,7 +390,7 @@ public class Stage {
         }
 
         addRegistration(RuleKind.ORE_INGREDIENT, blockToHide,
-                () -> new ActionAddReplacement(stage, blockToHide, isNonDefaulting));
+                () -> OreTiersCrT.stageReplacement(stage, blockToHide, null, isNonDefaulting));
 
         return this;
     }
@@ -406,7 +404,7 @@ public class Stage {
         }
 
         addRegistration(RuleKind.ORE_INGREDIENT, blockToHide,
-                () -> new ActionAddReplacement(stage, blockToHide, blockToShow, isNonDefaulting));
+                () -> OreTiersCrT.stageReplacement(stage, blockToHide, blockToShow, isNonDefaulting));
 
         return this;
     }
@@ -418,7 +416,8 @@ public class Stage {
 
             return this;
         }
-        addRegistration(RuleKind.ORE_ID, original, () -> new ActionAddReplacement(stage, original, replacement, true));
+        addRegistration(RuleKind.ORE_ID, original,
+                () -> OreTiersCrT.addNonDefaultingReplacementById(stage, original, replacement));
 
         return this;
     }
@@ -455,8 +454,8 @@ public class Stage {
         recipeRegexes.forEach(regex -> Recipes.setRecipeStageByRegex(stage, regex));
     }
 
-    private <T> void addRegistration(RuleKind kind, T value, Supplier<IAction> action) {
-        stagedEntries.add(new RuleRegistration<>(kind, value, action));
+    private <T> void addRegistration(RuleKind kind, T value, Runnable submit) {
+        stagedEntries.add(new RuleRegistration<>(kind, value, submit));
     }
 
     private Stage getRegistrationStage(RuleKind kind, Object value) {
@@ -477,17 +476,17 @@ public class Stage {
 
     private static final class RuleRegistration<T> extends TypeBase<T> {
         private final RuleKind kind;
-        private final Supplier<IAction> action;
+        private final Runnable submit;
 
-        private RuleRegistration(RuleKind kind, T value, Supplier<IAction> action) {
+        private RuleRegistration(RuleKind kind, T value, Runnable submit) {
             super(value);
             this.kind = kind;
-            this.action = action;
+            this.submit = submit;
         }
 
         @Override
         public void build(String stageName) {
-            CraftTweakerAPI.apply(action.get());
+            submit.run();
         }
     }
 

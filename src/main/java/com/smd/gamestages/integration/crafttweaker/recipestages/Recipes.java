@@ -3,6 +3,7 @@ package com.smd.gamestages.integration.crafttweaker.recipestages;
 import com.smd.gamestages.integration.crafttweaker.recipestages.RecipeStages;
 import com.smd.gamestages.config.Configuration;
 import com.smd.gamestages.core.recipestages.RecipeStage;
+import com.smd.gamestages.integration.crafttweaker.ScriptAction;
 import crafttweaker.*;
 import crafttweaker.annotations.ZenRegister;
 import crafttweaker.api.item.*;
@@ -37,17 +38,19 @@ public class Recipes {
 
     @ZenMethod
     public static void setPrintContainers(boolean print) {
-        CraftTweakerAPI.apply(new ActionSetPrinting(print));
+        ScriptAction.apply("Setting print containers to: " + print, () -> CrafterStages.setPrintContainers(print));
     }
 
     @ZenMethod
     public static void setContainerStage(String container, String[] stage) {
-        CraftTweakerAPI.apply(new ActionSetCrafter(container, stage));
+        ScriptAction.apply(() -> "Setting stage of: " + container + " to: " + String.join(", ", stage),
+                () -> CrafterStages.setContainerStages(container, stage));
     }
 
     @ZenMethod
     public static void setPackageStage(String pack, String[] stage) {
-        CraftTweakerAPI.apply(new ActionSetPack(pack, stage));
+        ScriptAction.apply(() -> "Setting stage of: " + pack + " to: " + String.join(", ", stage),
+                () -> CrafterStages.setPackageStages(pack, stage));
     }
 
     @ZenMethod
@@ -137,91 +140,6 @@ public class Recipes {
         actionSetModidStages.addModid(stage, modid);
     }
 
-    private static class ActionSetPrinting implements IAction {
-
-        private final boolean print;
-
-        public ActionSetPrinting(boolean print) {
-            this.print = print;
-        }
-
-        @Override
-        public void apply() {
-            CrafterStages.setPrintContainers(print);
-        }
-
-        @Override
-        public String describe() {
-            return "Setting print containers to: " + print;
-        }
-    }
-
-    private static class ActionSetCrafter implements IAction {
-
-        private final String container;
-        private final String[] stage;
-
-        public ActionSetCrafter(String container, String[] stage) {
-            this.container = container;
-            this.stage = stage;
-        }
-
-        @Override
-        public void apply() {
-            CrafterStages.setContainerStages(container, stage);
-        }
-
-        @Override
-        public String describe() {
-            return "Setting stage of: " + container + " to: " + String.join(", ", stage);
-        }
-    }
-
-    private static class ActionSetPack implements IAction {
-
-        private final String pack;
-        private final String[] stage;
-
-        public ActionSetPack(String container, String[] stage) {
-            this.pack = container;
-            this.stage = stage;
-        }
-
-        @Override
-        public void apply() {
-            CrafterStages.setPackageStages(pack, stage);
-        }
-
-        @Override
-        public String describe() {
-            return "Setting stage of: " + pack + " to: " + String.join(", ", stage);
-        }
-
-    }
-
-    private static class ActionSetStage implements IAction {
-
-        private final List<IRecipe> recipes;
-        private final String stage;
-
-        public ActionSetStage(List<IRecipe> recipe, String stage) {
-            this.recipes = recipe;
-            this.stage = stage;
-        }
-
-        @Override
-        public void apply() {
-            for(IRecipe irecipe : recipes) {
-                replaceRecipe(stage, irecipe);
-            }
-        }
-
-        @Override
-        public String describe() {
-            return "Setting the stage for recipes that output: " + recipes.get(0).getRecipeOutput().getDisplayName();
-        }
-    }
-
     private static class ActionSetOutputStages implements IAction {
 
         private final Map<String, List<IItemStack>> outputs = new HashMap<>();
@@ -278,8 +196,7 @@ public class Recipes {
                         Pattern pattern = Pattern.compile(s);
                         Matcher m = pattern.matcher(ent.getKey().toString());
                         if(m.matches()) {
-                            IRecipe recipe = ent.getValue();
-                            new ActionSetStage(Collections.singletonList(recipe), entry.getKey()).apply();
+                            replaceRecipe(entry.getKey(), ent.getValue());
                         }
                     }
 
@@ -311,8 +228,7 @@ public class Recipes {
                 for(Map.Entry<String, List<String>> entry : outputs.entrySet()) {
                     for(String s : entry.getValue()) {
                         if(s.equalsIgnoreCase(ent.getKey().toString())) {
-                            IRecipe recipe = ent.getValue();
-                            new ActionSetStage(Collections.singletonList(recipe), entry.getKey()).apply();
+                            replaceRecipe(entry.getKey(), ent.getValue());
                         }
                     }
 
@@ -344,8 +260,7 @@ public class Recipes {
                 for(Map.Entry<String, List<String>> entry : outputs.entrySet()) {
                     for(String s : entry.getValue()) {
                         if(s.equalsIgnoreCase(ent.getKey().getNamespace())) {
-                            IRecipe recipe = ent.getValue();
-                            new ActionSetStage(Collections.singletonList(recipe), entry.getKey()).apply();
+                            replaceRecipe(entry.getKey(), ent.getValue());
                         }
                     }
 

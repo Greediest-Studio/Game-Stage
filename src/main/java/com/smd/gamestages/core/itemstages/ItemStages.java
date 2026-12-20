@@ -20,7 +20,9 @@ import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentData;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemEnchantedBook;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
@@ -30,6 +32,7 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -43,6 +46,13 @@ public class ItemStages {
     public static final ListMultimap<String, FluidStack> FLUID_STAGES = ArrayListMultimap.create();
     public static final Map<EnchantmentData, String> ENCHANT_STAGES = new HashMap<>();
     public static final ListMultimap<String, String> tooltipStages = ArrayListMultimap.create();
+
+    public static void stageEnchantment(String stage, EnchantmentData enchantment) {
+        ItemStack book = new ItemStack(ForgeRegistries.ITEMS.getValue(new ResourceLocation("minecraft:enchanted_book")));
+        ItemEnchantedBook.addEnchantment(book, enchantment);
+        ENCHANT_STAGES.put(enchantment, stage);
+        ITEM_STAGES.put(book, stage);
+    }
 
     public static String getStage (ItemStack stack) {
 

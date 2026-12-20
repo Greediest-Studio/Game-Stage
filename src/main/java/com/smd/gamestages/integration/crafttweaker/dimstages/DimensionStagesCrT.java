@@ -1,6 +1,7 @@
 package com.smd.gamestages.integration.crafttweaker.dimstages;
 
-import crafttweaker.CraftTweakerAPI;
+import com.smd.gamestages.core.dimstages.DimensionStages;
+import com.smd.gamestages.integration.crafttweaker.ScriptAction;
 import crafttweaker.annotations.ZenRegister;
 import stanhebben.zenscript.annotations.ZenClass;
 import stanhebben.zenscript.annotations.ZenMethod;
@@ -12,6 +13,7 @@ public class DimensionStagesCrT {
     @ZenMethod
     public static void addDimensionStage (String stage, int id) {
 
-        CraftTweakerAPI.apply(new ActionAddDimensionStage(stage, id));
+        ScriptAction.apply("Dimension " + id + " has been added to stage " + stage,
+                () -> DimensionStages.addDimensionStage(stage, id));
     }
 }
