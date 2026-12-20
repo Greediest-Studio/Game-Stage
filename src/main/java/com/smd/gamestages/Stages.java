@@ -6,7 +6,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
-import com.smd.gamestages.common.config.Configuration;
+import com.smd.gamestages.config.Configuration;
 import com.smd.gamestages.data.StageCapability;
 import com.smd.gamestages.data.StageData;
 import com.smd.gamestages.network.PacketSyncStages;

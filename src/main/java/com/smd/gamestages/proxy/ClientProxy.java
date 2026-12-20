@@ -4,11 +4,12 @@ import java.util.Collections;
 import java.util.Set;
 
 import com.google.common.collect.ImmutableSet;
-import com.smd.gamestages.addons.hardcoreitemstages.client.LockedItemModels;
-import com.smd.gamestages.addons.itemstages.compat.jei.PluginItemStages;
-import com.smd.gamestages.addons.orestages.OreStagesClient;
-import com.smd.gamestages.addons.tieredtooltips.TieredTooltipsClient;
+import com.smd.gamestages.core.itemstages.client.LockedItemModels;
+import com.smd.gamestages.core.orestages.client.OreStagesClient;
+import com.smd.gamestages.core.tieredtooltips.TieredTooltipsClient;
 import com.smd.gamestages.event.StagesSyncedEvent;
+import com.smd.gamestages.integration.ctm.CTMCompat;
+import com.smd.gamestages.integration.jei.itemstages.PluginItemStages;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.network.INetHandler;
@@ -28,7 +29,7 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void preInit() {
         MinecraftForge.EVENT_BUS.register(this);
-        LockedItemModels.register();
+        LockedItemModels.register(Loader.isModLoaded("ctm") ? CTMCompat::isCTM : null);
     }
 
     @Override

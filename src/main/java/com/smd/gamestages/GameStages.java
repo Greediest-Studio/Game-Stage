@@ -3,19 +3,21 @@ package com.smd.gamestages;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import com.smd.gamestages.addons.dimstages.DimensionStages;
-import com.smd.gamestages.addons.itemstages.ItemStages;
-import com.smd.gamestages.addons.mobstages.MobStages;
-import com.smd.gamestages.addons.orestages.OreTiersEventHandler;
-import com.smd.gamestages.addons.orestages.compat.theoneprobe.TOPCompatibility;
-import com.smd.gamestages.addons.recipestages.RecipeStages;
-import com.smd.gamestages.addons.tconstruct.TinkerStages;
-import com.smd.gamestages.addons.zenstages.common.command.Commands;
+import com.smd.gamestages.commands.CommandBatchStages;
 import com.smd.gamestages.commands.CommandStageTree;
+import com.smd.gamestages.core.dimstages.DimensionStages;
+import com.smd.gamestages.core.itemstages.ItemStages;
+import com.smd.gamestages.core.loot.LootConditionStaged;
+import com.smd.gamestages.core.mobstages.MobStages;
+import com.smd.gamestages.core.orestages.OreTiersEventHandler;
 import com.smd.gamestages.data.StageCapability;
+import com.smd.gamestages.integration.baubles.PouchBaublesCompat;
+import com.smd.gamestages.integration.crafttweaker.recipestages.RecipeStages;
+import com.smd.gamestages.integration.crafttweaker.stages.ZenStager;
+import com.smd.gamestages.integration.tconstruct.TinkerStages;
+import com.smd.gamestages.integration.theoneprobe.TOPCompatibility;
 import com.smd.gamestages.network.PacketSyncStages;
 import com.smd.gamestages.proxy.CommonProxy;
-import com.smd.gamestages.world.storage.loot.conditions.LootConditionStaged;
 import net.minecraft.world.storage.loot.conditions.LootConditionManager;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.Loader;
@@ -59,6 +61,10 @@ public class GameStages {
         MinecraftForge.EVENT_BUS.register(new OreTiersEventHandler());
         proxy.preInit();
 
+        if (Loader.isModLoaded("baubles")) {
+            PouchBaublesCompat.register();
+        }
+
         if (Loader.isModLoaded("theoneprobe")) {
             TOPCompatibility.load();
         }
@@ -84,7 +90,7 @@ public class GameStages {
 
         event.registerServerCommand(COMMAND);
         if (Loader.isModLoaded("crafttweaker")) {
-            event.registerServerCommand(new Commands());
+            event.registerServerCommand(new CommandBatchStages(ZenStager::getDeclaredStageNames));
         }
     }
 }

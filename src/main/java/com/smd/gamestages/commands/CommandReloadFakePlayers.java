@@ -1,6 +1,6 @@
 package com.smd.gamestages.commands;
 
-import com.smd.gamestages.common.config.Configuration;
+import com.smd.gamestages.config.Configuration;
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommandSender;

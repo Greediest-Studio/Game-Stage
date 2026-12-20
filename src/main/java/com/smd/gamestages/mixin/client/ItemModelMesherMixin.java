@@ -1,7 +1,7 @@
 package com.smd.gamestages.mixin.client;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.smd.gamestages.addons.hardcoreitemstages.client.LockedItemModels;
+import com.smd.gamestages.core.itemstages.client.LockedItemModels;
 import net.minecraft.client.renderer.ItemModelMesher;
 import net.minecraft.client.renderer.block.model.IBakedModel;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
