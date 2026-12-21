@@ -151,7 +151,7 @@ public final class LockedItemHandler {
             return stage;
         }
         if (checkEnchant) {
-            String enchantStage = ItemStages.getEnchantStage(stack);
+            String enchantStage = ItemStages.getEnchantStage(stack, player);
             if (enchantStage != null && !Stages.has(player, enchantStage)) {
                 return enchantStage;
             }

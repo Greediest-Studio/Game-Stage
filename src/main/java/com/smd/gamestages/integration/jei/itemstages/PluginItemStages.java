@@ -33,7 +33,6 @@ public class PluginItemStages implements IModPlugin {
 
     public static IIngredientBlacklist blacklist;
     public static IIngredientRegistry ingredientRegistry;
-    public static IRecipeRegistry recipeRegistry;
     private static final List<ItemStack> hiddenItems = new ArrayList<>();
 
     @Override

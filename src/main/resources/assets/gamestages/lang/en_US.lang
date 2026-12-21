@@ -16,7 +16,6 @@ commands.gamestage.clear.sender=%d stages cleared from %s
 commands.gamestage.clear.target=You lost %d stages!
 
 commands.gamestage.playeronly=Sorry, players only!
-gui.gamestages.recipestages.stage=Required stage: %s
 commands.gamestage.list.success=Registered stages: %s.
 commands.gamestage.giveAll.success=Granted %s registered stages to %s.
 commands.gamestage.removeAll.success=Removed %s registered stages from %s.

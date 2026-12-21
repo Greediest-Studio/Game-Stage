@@ -1,33 +1,25 @@
 package com.smd.gamestages.core.dimstages;
 
-import com.smd.gamestages.StageRegistry;
-
-import java.util.HashMap;
-import java.util.Map;
-
+import com.smd.gamestages.StageRules;
+import com.smd.gamestages.Tags;
 import com.smd.gamestages.Stages;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.projectile.EntityArrow;
 import net.minecraft.entity.projectile.EntityThrowable;
-import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import net.minecraftforge.event.entity.EntityTravelToDimensionEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+@EventBusSubscriber(modid = Tags.MOD_ID)
 public final class DimensionStages {
 
-    private static final Map<Integer, String> REQUIRED_STAGES = new HashMap<>();
-
-    public static void register () {
-
-        MinecraftForge.EVENT_BUS.register(new DimensionStages());
-    }
+    private static final StageRules<Integer> REQUIRED_STAGES = new StageRules<>();
 
     public static void addDimensionStage (String stage, int dimension) {
 
-        String name = StageRegistry.register(stage);
-        StageRegistry.warnConflict(dimension, REQUIRED_STAGES.put(dimension, name), name);
+        REQUIRED_STAGES.put(dimension, stage);
     }
 
     public static String getStage(int dimension) {
@@ -35,11 +27,11 @@ public final class DimensionStages {
     }
 
     @SubscribeEvent
-    public void onDimensionTravel (EntityTravelToDimensionEvent event) {
+    public static void onDimensionTravel (EntityTravelToDimensionEvent event) {
 
         final Entity entity = event.getEntity();
         final String requiredStage = REQUIRED_STAGES.get(event.getDimension());
-        if (requiredStage == null || requiredStage.isEmpty() || entity.getEntityWorld().isRemote) {
+        if (requiredStage == null || entity.getEntityWorld().isRemote) {
             return;
         }
 

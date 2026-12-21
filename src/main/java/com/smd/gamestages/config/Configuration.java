@@ -14,9 +14,6 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 @Config(modid = Tags.MOD_ID)
 public class Configuration {
 
-    @Config.Name("Recipe Stages")
-    public static RecipeStages recipeStages = new RecipeStages();
-
     @Config.Name("Item Stages")
     public static ItemStages itemStages = new ItemStages();
 
@@ -53,17 +50,6 @@ public class Configuration {
 
         @Config.Comment("Change tooltips for restricted items.")
         public boolean changeRestrictionTooltip = true;
-    }
-
-    public static class RecipeStages {
-        @Config.Comment("Show the required stage on recipe entries in JEI.")
-        public boolean showStageName = true;
-
-        @Config.Comment("Show locked recipe entries in JEI.")
-        public boolean showRecipe = false;
-
-        @Config.Comment("Log individual output rules and recipe replacements in the CraftTweaker log.")
-        public boolean logRecipeDetails = false;
     }
 
     public static class HardcoreItemStages {

@@ -3,7 +3,6 @@ package com.smd.gamestages.integration.crafttweaker.stages;
 import com.smd.gamestages.StageRegistry;
 import com.smd.gamestages.core.dimstages.DimensionStages;
 import com.smd.gamestages.core.mobstages.MobStages;
-import com.smd.gamestages.core.recipestages.CrafterStages;
 import com.smd.gamestages.integration.crafttweaker.GameStagesCrT;
 import org.junit.jupiter.api.Test;
 
@@ -27,11 +26,7 @@ class StageDeclarationTest {
     }
 
     @Test
-    void groupsMergeAndDoNotExposeMutableRules() {
-        CrafterStages.setContainerStages("bench", new String[]{"A"});
-        CrafterStages.setContainerStages("bench", new String[]{"a", "B"});
-        CrafterStages.getContainerStages("bench")[0] = "changed";
-        assertArrayEquals(new String[]{"a", "b"}, CrafterStages.getContainerStages("bench"));
+    void registeredStagesAreReadOnly() {
         assertThrows(UnsupportedOperationException.class, () -> StageRegistry.getStages().clear());
     }
 

@@ -2,7 +2,6 @@ package com.smd.gamestages.core.itemstages;
 
 import com.smd.gamestages.StageRegistry;
 
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map.Entry;
 import java.util.Map;
@@ -46,14 +45,19 @@ public class ItemStages {
     public static final ItemStackMap<String> CUSTOM_NAMES = new ItemStackMap<>(ItemStackMatcher.INSTANCE);
 
     public static final ListMultimap<String, FluidStack> FLUID_STAGES = ArrayListMultimap.create();
-    public static final Map<EnchantmentData, String> ENCHANT_STAGES = new HashMap<>();
+    public static final com.google.common.collect.Table<Enchantment, Integer, String> ENCHANT_STAGES = com.google.common.collect.HashBasedTable.create();
     public static final ListMultimap<String, String> tooltipStages = ArrayListMultimap.create();
+
+    static {
+        StageRegistry.track(ENCHANT_STAGES::values);
+        StageRegistry.track(ITEM_STAGES::requiredStages);
+    }
 
     public static void stageEnchantment(String stage, EnchantmentData enchantment) {
         ItemStack book = new ItemStack(ForgeRegistries.ITEMS.getValue(new ResourceLocation("minecraft:enchanted_book")));
         ItemEnchantedBook.addEnchantment(book, enchantment);
         stage = StageRegistry.validate(stage);
-        ENCHANT_STAGES.put(enchantment, stage);
+        ENCHANT_STAGES.put(enchantment.enchantment, enchantment.enchantmentLevel, stage);
         ITEM_STAGES.put(book, stage);
     }
 
@@ -62,24 +66,12 @@ public class ItemStages {
         return ITEM_STAGES.get(stack);
     }
 
-    public static String getEnchantStage (ItemStack stack) {
-
-        if (!stack.isEmpty()) {
-
-            Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(stack);
-
-            for (final Entry<Enchantment, Integer> enchant : map.entrySet()) {
-
-                for (final Entry<EnchantmentData, String> enchantStage : ENCHANT_STAGES.entrySet()) {
-
-                    if (enchantStage.getKey().enchantment == enchant.getKey() && enchantStage.getKey().enchantmentLevel == enchant.getValue()) {
-
-                        return enchantStage.getValue();
-                    }
-                }
-            }
+    public static String getEnchantStage(ItemStack stack, net.minecraft.entity.player.EntityPlayer player) {
+        if (stack.isEmpty() || ENCHANT_STAGES.isEmpty()) return null;
+        for (Entry<Enchantment, Integer> enchant : EnchantmentHelper.getEnchantments(stack).entrySet()) {
+            String stage = ENCHANT_STAGES.get(enchant.getKey(), enchant.getValue());
+            if (stage != null && !Stages.has(player, stage)) return stage;
         }
-
         return null;
     }
 
@@ -107,10 +99,10 @@ public class ItemStages {
 
             final String stage = getStage(heldItem);
 
-            final String enchantStage = getEnchantStage(heldItem);
+            final String enchantStage = getEnchantStage(heldItem, event.getEntityPlayer());
 
             if ((stage != null && !Stages.has(event.getEntityPlayer(), stage)) ||
-                    (enchantStage != null && !Stages.has(event.getEntityPlayer(), enchantStage))) {
+                    enchantStage != null) {
 
                 event.setNewSpeed(-1f);
                 event.setCanceled(true);
@@ -123,9 +115,9 @@ public class ItemStages {
 
         if (!Configuration.itemStages.allowInteractRestricted && !event.getEntityPlayer().isCreative()) {
 
-            final String stage = getEnchantStage(event.getEntityPlayer().getHeldItemMainhand());
+            final String stage = getEnchantStage(event.getEntityPlayer().getHeldItemMainhand(), event.getEntityPlayer());
 
-            if ((stage != null && !Stages.has(event.getEntityPlayer(), stage))) {
+            if (stage != null) {
 
                 if (event.getEntityPlayer().world.getTotalWorldTime() % 2 == 0) {
 
@@ -166,7 +158,7 @@ public class ItemStages {
         if (player != null) {
 
             final String itemsStage = getStage(event.getItemStack());
-            final String enchantStage = getEnchantStage(event.getItemStack());
+            final String enchantStage = getEnchantStage(event.getItemStack(), player);
 
             // Add message to items when the player doesn't have access to it.
             if (itemsStage != null && !Stages.has(player, itemsStage) && Configuration.itemStages.changeRestrictionTooltip) {
@@ -178,7 +170,7 @@ public class ItemStages {
                 event.getToolTip().add(TextFormatting.RED + I18n.format(TRANSLATE_INFO, itemsStage));
             }
 
-            if (enchantStage != null && !Stages.has(player,enchantStage) && Configuration.itemStages.changeRestrictionTooltip) {
+            if (enchantStage != null && Configuration.itemStages.changeRestrictionTooltip) {
 
                 event.getToolTip().add(" ");
                 event.getToolTip().add(TextFormatting.RED + "" + TextFormatting.ITALIC + I18n.format(TRANSLATE_ENCHANT_DESCRIPTION));

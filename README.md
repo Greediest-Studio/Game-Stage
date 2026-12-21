@@ -10,11 +10,11 @@ mods.GameStages.declare("chapter_one");
 mods.GameStages.addCustom("machine", "crusher", "iron");
 ```
 
-Rules declare stages when applied. Use `declare` for standalone stages. Removing or replacing a rule leaves its stage declared. `mods.GameStages.getStages()` returns a snapshot. `isDeclared(id)` checks the registry. Custom keys can be strings, integers or ingredients. Query them with `getCustomStage(type, key)`, using a concrete item stack for ingredient matching. Register arrays with a loop.
+Rules declare stages when applied. Use `declare` for standalone stages. Removing or replacing the last reference to a stage drops it from batch commands unless it was explicitly declared. `mods.GameStages.getStages()` returns a snapshot. `isDeclared(id)` checks the registry. Custom keys can be strings, integers or ingredients. Query them with `getCustomStage(type, key)`, using a concrete item stack for ingredient matching. Register arrays with a loop.
 
 Queries such as `mods.ItemStages.getStage(stack)`, `mods.DimensionStages.getStage(id)` and `mods.MobStages.getStage(entity, dimension)` read applied rules. A missing rule returns null. Dimension-specific mob rules override global rules. Conflicting mob rules in the same scope retain the first declaration. Explicit item rules with the same key and dimension assignments use the latest value.
 
-Recipe replacements run after normal CraftTweaker actions. Regex replacements run last among replacements, before staged recipe additions. `mods.recipestages.Recipes.getRecipeStage(name)` only sees registered recipes. Repeated container and package assignments merge their stage lists.
+Use CraftTweaker's standard recipe API to add or remove crafting recipes. GameStages no longer wraps crafting recipes or gates their outputs at the crafting table. `mods.ItemStages.stageRecipeCategory(stage, category)` controls JEI category visibility only.
 
 Operators can use `/gamestage list`, `/gamestage giveAll` and `/gamestage removeAll`. The latter two affect the calling player and only cover registered stages.
 
@@ -31,7 +31,7 @@ Use an effect bracket (`<potion:modid:effect>`). The server checks the receiving
 
 `mods.ItemStages.stageModItems(stage, modId)` sets a fallback stage for the item registry namespace. An optional third argument accepts an array of item stacks to exclude. Each call replaces that namespace's previous fallback and does not enumerate item variants. Explicit item rules take precedence, including explicit metadata wildcards.
 
-`removeItemStage` also excludes matching items from the namespace fallback, even if it is registered later. Use exact metadata to exclude one variant, or `:*` without NBT to exclude the whole item. An exclusion with NBT matches stacks that contain the specified tags. Explicit item, enchantment, and recipe restrictions still apply independently.
+`removeItemStage` also excludes matching items from the namespace fallback, even if it is registered later. Use exact metadata to exclude one variant, or `:*` without NBT to exclude the whole item. An exclusion with NBT matches stacks that contain the specified tags. Explicit item and enchantment restrictions still apply independently.
 
 ## Tiered Tooltips
 

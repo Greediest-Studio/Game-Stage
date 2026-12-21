@@ -4,15 +4,12 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import com.smd.gamestages.commands.CommandStageTree;
-import com.smd.gamestages.core.dimstages.DimensionStages;
-import com.smd.gamestages.core.effectstages.EffectStages;
 import com.smd.gamestages.core.itemstages.ItemStages;
 import com.smd.gamestages.core.lootstages.LootConditionStaged;
 import com.smd.gamestages.core.mobstages.MobStages;
 import com.smd.gamestages.core.orestages.OreTiersEventHandler;
 import com.smd.gamestages.data.StageCapability;
 import com.smd.gamestages.integration.baubles.PouchBaublesCompat;
-import com.smd.gamestages.integration.crafttweaker.recipestages.RecipeStages;
 import com.smd.gamestages.integration.tconstruct.TinkerStages;
 import com.smd.gamestages.integration.theoneprobe.TOPCompatibility;
 import com.smd.gamestages.network.PacketSyncStages;
@@ -54,8 +51,6 @@ public class GameStages {
         Stages.applyFakePlayerConfig();
         
         LootConditionManager.registerCondition(new LootConditionStaged.Serializer());
-        DimensionStages.register();
-        EffectStages.register();
         MobStages.register();
         MinecraftForge.EVENT_BUS.register(new ItemStages());
         MinecraftForge.EVENT_BUS.register(new OreTiersEventHandler());
@@ -67,10 +62,6 @@ public class GameStages {
 
         if (Loader.isModLoaded("theoneprobe")) {
             TOPCompatibility.load();
-        }
-
-        if (Loader.isModLoaded("crafttweaker")) {
-            RecipeStages.register();
         }
 
         if (Loader.isModLoaded("tconstruct")) {

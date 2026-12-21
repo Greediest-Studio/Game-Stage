@@ -1,15 +1,23 @@
 package com.smd.gamestages;
 
 import com.smd.gamestages.data.StageData;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
+import java.util.List;
+import java.util.function.Supplier;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import org.apache.logging.log4j.LogManager;
 
-/** Stage declarations survive individual rule removals and never grant player progress. */
+/** Explicit declarations and live rule references are independent of player progress. */
 public final class StageRegistry {
     private static final Set<String> names = new LinkedHashSet<>();
-    private static final Set<String> view = Collections.unmodifiableSet(names);
+    private static final List<Supplier<Collection<String>>> sources = new ArrayList<>();
+
+    public static void track(Supplier<Collection<String>> source) {
+        sources.add(source);
+    }
 
     private StageRegistry() {}
 
@@ -27,7 +35,9 @@ public final class StageRegistry {
     }
 
     public static Set<String> getStages() {
-        return view;
+        Set<String> snapshot = new LinkedHashSet<>(names);
+        for (Supplier<Collection<String>> source : sources) snapshot.addAll(source.get());
+        return Collections.unmodifiableSet(snapshot);
     }
 
     public static void warnConflict(Object target, String previous, String incoming) {

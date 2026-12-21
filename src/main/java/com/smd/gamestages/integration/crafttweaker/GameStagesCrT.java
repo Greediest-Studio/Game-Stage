@@ -16,6 +16,11 @@ import stanhebben.zenscript.annotations.ZenMethod;
 public final class GameStagesCrT {
     private static final Map<String, Map<Object, String>> custom = new HashMap<>();
 
+    static {
+        StageRegistry.track(() -> custom.values().stream().flatMap(map -> map.values().stream())
+                .collect(java.util.stream.Collectors.toSet()));
+    }
+
     private GameStagesCrT() {}
 
     @ZenMethod
@@ -36,7 +41,7 @@ public final class GameStagesCrT {
     private static void put(String type, Object key, String stage) {
         if (type == null || type.trim().isEmpty()) throw new IllegalArgumentException("Missing custom stage type");
         Objects.requireNonNull(key, "Missing custom stage key");
-        String name = StageRegistry.register(stage);
+        String name = StageRegistry.validate(stage);
         String previous = custom.computeIfAbsent(type, ignored -> new LinkedHashMap<>()).put(key, name);
         StageRegistry.warnConflict(type + "/" + key, previous, name);
     }

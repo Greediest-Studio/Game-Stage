@@ -29,6 +29,11 @@ public final class OreTiersAPI {
      */
     public static final Map<IBlockState, Tuple<String, IBlockState>> STATE_MAP = new HashMap<>();
 
+    static {
+        StageRegistry.track(() -> STATE_MAP.values().stream().map(value -> value.getFirst())
+                .collect(java.util.stream.Collectors.toSet()));
+    }
+
     /**
      * A map of all the replacement state ids.
      */
@@ -157,7 +162,7 @@ public final class OreTiersAPI {
             GameStages.LOGGER.info(String.format("Attempted to register duplicate replacement for %s on stage %s. It will be replaced.", original.toString(), stage));
         }
 
-        STATE_MAP.put(original, new Tuple<>(StageRegistry.register(stage), replacement));
+        STATE_MAP.put(original, new Tuple<>(StageRegistry.validate(stage), replacement));
 
         addRelevantState(original);
         addRelevantState(replacement);

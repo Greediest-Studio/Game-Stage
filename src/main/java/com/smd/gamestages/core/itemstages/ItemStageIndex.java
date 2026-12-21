@@ -22,9 +22,19 @@ public final class ItemStageIndex {
     private final Map<Item, Int2ObjectOpenHashMap<Rules>> modExclusions = new IdentityHashMap<>();
     private final Map<String, ModRule> mods = new HashMap<>();
 
+    public java.util.Set<String> requiredStages() {
+        java.util.Set<String> names = new java.util.LinkedHashSet<>();
+        mods.values().forEach(rule -> names.add(rule.stage));
+        items.values().forEach(variants -> variants.values().forEach(rule -> {
+            if (rule.plain != null) names.add(rule.plain);
+            if (rule.tagged != null) names.addAll(rule.tagged.values());
+        }));
+        return names;
+    }
+
     public void put (ItemStack stack, String stage) {
 
-        put(items, stack, StageRegistry.register(stage));
+        put(items, stack, StageRegistry.validate(stage));
     }
 
     public void putMod (String modId, String stage, Iterable<ItemStack> overrides) {
@@ -37,7 +47,6 @@ public final class ItemStageIndex {
             }
         }
         ModRule previous = mods.put(modId, rule);
-        StageRegistry.register(stage);
         if (previous != null) StageRegistry.warnConflict(modId, previous.stage, stage);
     }
 
