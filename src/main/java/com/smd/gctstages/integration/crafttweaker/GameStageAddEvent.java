@@ -9,7 +9,7 @@ import stanhebben.zenscript.annotations.ZenGetter;
 import stanhebben.zenscript.annotations.ZenMethod;
 
 @ZenRegister
-@ZenClass("mods.gctstages.GameStageAddEvent")
+@ZenClass("mods.gamestages.GameStageAddEvent")
 public final class GameStageAddEvent {
     private final GameStageEvent.Add event;
 

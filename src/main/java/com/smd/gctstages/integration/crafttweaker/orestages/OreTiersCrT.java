@@ -81,4 +81,22 @@ public class OreTiersCrT {
     private static String describeStates(List<IBlockState> states) {
         return states.stream().map(Object::toString).collect(Collectors.joining(", "));
     }
+
+    @ZenMethod
+    public static void addReplacements(String stage, IIngredient[] inputs, IItemStack replacement) {
+        List<IBlockState> states = new ArrayList<>();
+        for (int i = 0; i < inputs.length; i++) {
+            int before = states.size();
+            if (inputs[i] != null) {
+                for (ItemStack stack : CraftTweakerMC.getItemStacks(inputs[i].getItems())) {
+                    states.addAll(OreTiersAPI.getReplacementStates(stack));
+                }
+            }
+            if (before == states.size()) crafttweaker.CraftTweakerAPI.logWarning("No blocks for " + stage + " at index " + i);
+        }
+        if (states.isEmpty()) return;
+        List<IBlockState> targets = OreTiersAPI.getReplacementStates(CraftTweakerMC.getItemStack(replacement));
+        ScriptAction.apply("Replacing " + states.size() + " block states for " + stage,
+                () -> OreTiersAPI.addReplacements(stage, states, targets, false));
+    }
 }

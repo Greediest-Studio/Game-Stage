@@ -87,4 +87,14 @@ public final class GameStagesCrT {
     public static String getCustomStage(String type, int key) {
         return lookup(type, key);
     }
+
+    @ZenMethod
+    public static String define(String stage) {
+        return StageRegistry.register(stage);
+    }
+
+    @ZenMethod
+    public static void declareAll(String[] stages) {
+        for (String stage : stages) declare(stage);
+    }
 }

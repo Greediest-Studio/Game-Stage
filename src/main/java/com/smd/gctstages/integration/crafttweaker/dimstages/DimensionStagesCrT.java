@@ -21,4 +21,11 @@ public class DimensionStagesCrT {
         ScriptAction.apply("Dimension " + id + " has been added to stage " + stage,
                 () -> DimensionStages.addDimensionStage(stage, id));
     }
+
+    @ZenMethod
+    public static void addDimensionStages(String stage, int[] dimensions) {
+        ScriptAction.apply("Staging " + dimensions.length + " dimensions for " + stage, () -> {
+            for (int dimension : dimensions) DimensionStages.addDimensionStage(stage, dimension);
+        });
+    }
 }

@@ -1,5 +1,7 @@
 package com.smd.gctstages.item;
 
+import java.util.Set;
+
 import com.smd.gctstages.Stages;
 import com.smd.gctstages.Tags;
 import com.smd.gctstages.core.itemstages.ItemStages;
@@ -29,6 +31,9 @@ public final class LockedItemHandler {
         }
 
         EntityPlayer player = event.player;
+        int interval = Math.max(1, Configuration.lockedItems.scanIntervalTicks);
+        if (player.ticksExisted % interval != 0) return;
+        Set<String> owned = Stages.get(player);
         InventoryPlayer inventory = player.inventory;
         boolean fullInventory = Configuration.lockedItems.dropScope == Configuration.DropScope.FULL_INVENTORY;
         int armorStart = inventory.mainInventory.size();
@@ -48,7 +53,7 @@ public final class LockedItemHandler {
                 continue;
             }
             boolean checkEnchant = equipmentRestricted && (!hand || !Configuration.itemStages.allowHoldingRestrictedEnchant);
-            String stage = getLockedStage(player, stack, checkEnchant);
+            String stage = getLockedStage(owned, stack, checkEnchant);
             if (stage == null) {
                 continue;
             }
@@ -146,17 +151,13 @@ public final class LockedItemHandler {
     }
 
     private static String getLockedStage(EntityPlayer player, ItemStack stack, boolean checkEnchant) {
+        return getLockedStage(Stages.get(player), stack, checkEnchant);
+    }
+
+    private static String getLockedStage(Set<String> owned, ItemStack stack, boolean checkEnchant) {
         String stage = ItemStages.getStage(stack);
-        if (stage != null && !Stages.has(player, stage)) {
-            return stage;
-        }
-        if (checkEnchant) {
-            String enchantStage = ItemStages.getEnchantStage(stack, player);
-            if (enchantStage != null && !Stages.has(player, enchantStage)) {
-                return enchantStage;
-            }
-        }
-        return null;
+        if (stage != null && !owned.contains(stage)) return stage;
+        return checkEnchant ? ItemStages.getLockedEnchantStage(stack, owned) : null;
     }
 
     private static void notifyPouch(EntityPlayer player, String key, TextFormatting color, Object... arguments) {

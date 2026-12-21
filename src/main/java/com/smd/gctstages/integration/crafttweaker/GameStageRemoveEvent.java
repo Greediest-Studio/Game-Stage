@@ -9,7 +9,7 @@ import stanhebben.zenscript.annotations.ZenGetter;
 import stanhebben.zenscript.annotations.ZenMethod;
 
 @ZenRegister
-@ZenClass("mods.gctstages.GameStageRemoveEvent")
+@ZenClass("mods.gamestages.GameStageRemoveEvent")
 public final class GameStageRemoveEvent {
     private final GameStageEvent.Remove event;
 

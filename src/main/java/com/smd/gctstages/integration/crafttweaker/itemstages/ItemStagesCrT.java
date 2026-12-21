@@ -209,4 +209,86 @@ public class ItemStagesCrT {
             }
         }
     }
+
+    private static void batch(String description, IIngredient[] inputs, Consumer<List<ItemStack>> action) {
+        List<ItemStack> stacks = new ArrayList<>();
+        for (int i = 0; i < inputs.length; i++) {
+            int before = stacks.size();
+            if (inputs[i] != null) {
+                for (ItemStack stack : CraftTweakerMC.getItemStacks(inputs[i].getItems())) {
+                    if (!stack.isEmpty()) stacks.add(stack);
+                }
+            }
+            if (before == stacks.size()) crafttweaker.CraftTweakerAPI.logWarning(description + " missing input at index " + i);
+        }
+        if (!stacks.isEmpty()) ScriptAction.apply(description + " (" + stacks.size() + " stacks)", () -> action.accept(stacks));
+    }
+
+    @ZenMethod
+    public static void addItemStages(String stage, IIngredient[] inputs) {
+        batch("Staging items for " + stage, inputs, stacks -> ItemStages.ITEM_STAGES.putAll(stacks, stage));
+    }
+
+    @ZenMethod
+    public static void restageItem(String stage, IIngredient input) {
+        restageItems(stage, new IIngredient[]{input});
+    }
+
+    @ZenMethod
+    public static void restageItems(String stage, IIngredient[] inputs) {
+        batch("Restaging items for " + stage, inputs, stacks -> {
+            String name = StageRegistry.validate(stage);
+            stacks.forEach(ItemStages.ITEM_STAGES::remove);
+            ItemStages.ITEM_STAGES.putAll(stacks, name);
+        });
+    }
+
+    @ZenMethod
+    public static void removeItemStages(IIngredient[] inputs) {
+        batch("Removing explicit stages", inputs, stacks -> stacks.forEach(ItemStages.ITEM_STAGES::remove));
+    }
+
+    @ZenMethod
+    public static void unstageItem(IIngredient input) {
+        unstageItems(new IIngredient[]{input});
+    }
+
+    @ZenMethod
+    public static void unstageItems(IIngredient[] inputs) {
+        batch("Unstaging items", inputs, stacks -> stacks.forEach(ItemStages.ITEM_STAGES::unstage));
+    }
+
+    @ZenMethod
+    public static void excludeModItem(IIngredient input) {
+        excludeModItems(new IIngredient[]{input});
+    }
+
+    @ZenMethod
+    public static void excludeModItems(IIngredient[] inputs) {
+        batch("Excluding mod items", inputs, stacks -> stacks.forEach(ItemStages.ITEM_STAGES::excludeMod));
+    }
+
+    @ZenMethod
+    public static void stageModItems(String stage, String[] modIds) {
+        ScriptAction.apply("Staging " + modIds.length + " mods for " + stage, () -> {
+            for (String id : modIds) {
+                if (id == null || id.trim().isEmpty()) throw new IllegalArgumentException("Missing mod ID");
+                ItemStages.ITEM_STAGES.putMod(id, stage, java.util.Collections.emptyList());
+            }
+        });
+    }
+
+    @ZenMethod
+    public static void stageLiquids(String stage, ILiquidStack[] liquids) {
+        ScriptAction.apply("Staging " + liquids.length + " fluids for " + stage, () -> {
+            String name = StageRegistry.register(stage);
+            for (int i = 0; i < liquids.length; i++) {
+                if (liquids[i] == null) {
+                    crafttweaker.CraftTweakerAPI.logWarning("Missing liquid for " + stage + " at index " + i);
+                    continue;
+                }
+                ItemStages.FLUID_STAGES.put(name, CraftTweakerMC.getLiquidStack(liquids[i]));
+            }
+        });
+    }
 }

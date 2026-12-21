@@ -18,17 +18,18 @@ import net.minecraftforge.oredict.OreDictionary;
 public final class ItemStageIndex {
 
     private static final int WILDCARD = OreDictionary.WILDCARD_VALUE;
-    private final Map<Item, Int2ObjectOpenHashMap<Rules>> items = new IdentityHashMap<>();
-    private final Map<Item, Int2ObjectOpenHashMap<Rules>> modExclusions = new IdentityHashMap<>();
+    private final Map<Item, Variants> items = new IdentityHashMap<>();
+    private final Map<Item, Variants> modExclusions = new IdentityHashMap<>();
     private final Map<String, ModRule> mods = new HashMap<>();
 
     public java.util.Set<String> requiredStages() {
         java.util.Set<String> names = new java.util.LinkedHashSet<>();
         mods.values().forEach(rule -> names.add(rule.stage));
-        items.values().forEach(variants -> variants.values().forEach(rule -> {
+        items.values().forEach(variants -> variants.forEachRule(rule -> {
             if (rule.plain != null) names.add(rule.plain);
             if (rule.tagged != null) names.addAll(rule.tagged.values());
         }));
+        names.remove("");
         return names;
     }
 
@@ -55,14 +56,22 @@ public final class ItemStageIndex {
         return rule == null ? null : rule.stage;
     }
 
-    private static void put (Map<Item, Int2ObjectOpenHashMap<Rules>> items, ItemStack stack, String stage) {
+    private static void put (Map<Item, Variants> items, ItemStack stack, String stage) {
 
-        final Int2ObjectOpenHashMap<Rules> variants = items.computeIfAbsent(stack.getItem(), item -> new Int2ObjectOpenHashMap<>(2));
-        final int metadata = stack.getMetadata();
-        Rules rules = variants.get(metadata);
+        Item item = stack.getItem();
+        int metadata = stack.getMetadata();
+        Variants variants = items.get(item);
+        Rules rules = variants == null ? null : variants.get(metadata);
         if (rules == null) {
-            rules = new Rules();
-            variants.put(metadata, rules);
+            rules = new Rules(metadata);
+            if (variants == null) {
+                items.put(item, rules);
+            } else {
+                Multiple multiple = variants instanceof Multiple
+                        ? (Multiple) variants : new Multiple((Rules) variants);
+                multiple.entries.put(metadata, rules);
+                if (multiple != variants) items.put(item, multiple);
+            }
         }
 
         final NBTTagCompound tag = ruleTag(stack);
@@ -78,30 +87,45 @@ public final class ItemStageIndex {
         }
     }
 
+    public void excludeMod(ItemStack stack) {
+        put(modExclusions, stack, "");
+    }
+
+    public void unstage(ItemStack stack) {
+        remove(stack);
+        put(items, stack, "");
+    }
+
+    public void putAll(Iterable<ItemStack> stacks, String stage) {
+        String name = StageRegistry.validate(stage);
+        for (ItemStack stack : stacks) put(items, stack, name);
+    }
+
     public void remove (ItemStack stack) {
 
-        put(modExclusions, stack, "");
+
         final Item item = stack.getItem();
-        final Int2ObjectOpenHashMap<Rules> variants = items.get(item);
-        if (variants == null) {
+        Variants variants = items.get(item);
+        if (variants == null) return;
+        int metadata = stack.getMetadata();
+        NBTTagCompound tag = ruleTag(stack);
+        if (variants instanceof Rules) {
+            Rules single = (Rules) variants;
+            if ((metadata == WILDCARD || single.metadata == metadata) && single.remove(tag)) {
+                items.remove(item);
+            }
             return;
         }
 
-        final int metadata = stack.getMetadata();
-        final NBTTagCompound tag = ruleTag(stack);
+        Int2ObjectOpenHashMap<Rules> entries = ((Multiple) variants).entries;
         if (metadata == WILDCARD) {
-            variants.values().removeIf(rules -> rules.remove(tag));
+            entries.values().removeIf(rule -> rule.remove(tag));
+        } else {
+            Rules rule = entries.get(metadata);
+            if (rule != null && rule.remove(tag)) entries.remove(metadata);
         }
-        else {
-            final Rules rules = variants.get(metadata);
-            if (rules != null && rules.remove(tag)) {
-                variants.remove(metadata);
-            }
-        }
-
-        if (variants.isEmpty()) {
-            items.remove(item);
-        }
+        if (entries.isEmpty()) items.remove(item);
+        else if (entries.size() == 1) items.put(item, entries.values().iterator().next());
     }
 
     public String get (ItemStack stack) {
@@ -113,7 +137,7 @@ public final class ItemStageIndex {
         final Item item = stack.getItem();
         final String explicit = match(items.get(item), stack);
         if (explicit != null || mods.isEmpty()) {
-            return explicit;
+            return explicit == null || explicit.isEmpty() ? null : explicit;
         }
 
         final ModRule mod = mods.get(namespace(item));
@@ -129,7 +153,7 @@ public final class ItemStageIndex {
         return name == null ? null : name.getNamespace();
     }
 
-    private static String match (Int2ObjectOpenHashMap<Rules> variants, ItemStack stack) {
+    private static String match (Variants variants, ItemStack stack) {
 
         if (variants == null) {
             return null;
@@ -137,22 +161,17 @@ public final class ItemStageIndex {
 
         final int metadata = stack.getMetadata();
         final Rules exact = variants.get(metadata);
-        if (exact != null && exact.plain != null) {
-            return exact.plain;
-        }
-
         final Rules wildcard = metadata == WILDCARD ? null : variants.get(WILDCARD);
-        if (wildcard != null && wildcard.plain != null) {
-            return wildcard.plain;
+        if ((exact != null && exact.tagged != null) || (wildcard != null && wildcard.tagged != null)) {
+            NBTTagCompound tag = ruleTag(stack);
+            if (tag != null) {
+                String result = exact == null ? null : exact.matchTag(tag);
+                if (result == null && wildcard != null) result = wildcard.matchTag(tag);
+                if (result != null) return result;
+            }
         }
-
-        final NBTTagCompound tag = ruleTag(stack);
-        if (tag == null) {
-            return null;
-        }
-
-        final String stage = exact == null ? null : exact.matchTag(tag);
-        return stage != null || wildcard == null ? stage : wildcard.matchTag(tag);
+        if (exact != null && exact.plain != null) return exact.plain;
+        return wildcard == null ? null : wildcard.plain;
     }
 
     private static NBTTagCompound ruleTag (ItemStack stack) {
@@ -164,14 +183,54 @@ public final class ItemStageIndex {
     private static final class ModRule {
 
         private final String stage;
-        private final Map<Item, Int2ObjectOpenHashMap<Rules>> overrides = new IdentityHashMap<>();
+        private final Map<Item, Variants> overrides = new IdentityHashMap<>();
 
         private ModRule (String stage) {
             this.stage = stage;
         }
     }
 
-    private static final class Rules {
+    private interface Variants {
+        Rules get(int metadata);
+        void forEachRule(java.util.function.Consumer<Rules> consumer);
+    }
+
+    private static final class Multiple implements Variants {
+        final Int2ObjectOpenHashMap<Rules> entries = new Int2ObjectOpenHashMap<>(2);
+
+        Multiple(Rules first) {
+            entries.put(first.metadata, first);
+        }
+
+        @Override
+        public Rules get(int metadata) {
+            return entries.get(metadata);
+        }
+
+        @Override
+        public void forEachRule(java.util.function.Consumer<Rules> consumer) {
+            entries.values().forEach(consumer);
+        }
+    }
+
+    // The first metadata entry doubles as the per-item index, including any NBT rules.
+    private static final class Rules implements Variants {
+        private final int metadata;
+
+        Rules(int metadata) {
+            this.metadata = metadata;
+        }
+
+        @Override
+        public Rules get(int metadata) {
+            return this.metadata == metadata ? this : null;
+        }
+
+        @Override
+        public void forEachRule(java.util.function.Consumer<Rules> consumer) {
+            consumer.accept(this);
+        }
+
 
         private String plain;
         private Map<NBTTagCompound, String> tagged;

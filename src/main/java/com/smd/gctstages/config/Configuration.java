@@ -91,6 +91,10 @@ public class Configuration {
     }
 
     public static class LockedItems {
+        @Config.RangeInt(min = 1)
+        @Config.Comment("Ticks between server inventory scans. Use 1 to scan every tick. Pickup events are handled immediately.")
+        public int scanIntervalTicks = 5;
+
         @Config.Comment("Inventory slots checked for locked items. A usable pouch is tried before dropping.")
         public DropScope dropScope = DropScope.FULL_INVENTORY;
     }

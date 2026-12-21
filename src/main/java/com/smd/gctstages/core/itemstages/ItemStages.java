@@ -8,10 +8,8 @@ import java.util.Map.Entry;
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.ListMultimap;
 import com.smd.gctstages.GameStages;
-import com.smd.gctstages.util.ItemStackMap;
 import com.smd.gctstages.Stages;
 import com.smd.gctstages.config.Configuration;
-import com.smd.gctstages.util.ItemStackMatcher;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.client.resources.I18n;
@@ -41,7 +39,7 @@ public class ItemStages {
     public static final org.apache.logging.log4j.Logger LOG = GameStages.LOGGER;
 
     public static final ItemStageIndex ITEM_STAGES = new ItemStageIndex();
-    public static final ItemStackMap<String> CUSTOM_NAMES = new ItemStackMap<>(ItemStackMatcher.INSTANCE);
+    public static final ItemNameIndex CUSTOM_NAMES = new ItemNameIndex();
 
     public static final ListMultimap<String, FluidStack> FLUID_STAGES = ArrayListMultimap.create();
     public static final com.google.common.collect.Table<Enchantment, Integer, String> ENCHANT_STAGES = com.google.common.collect.HashBasedTable.create();
@@ -66,17 +64,22 @@ public class ItemStages {
     }
 
     public static String getEnchantStage(ItemStack stack, net.minecraft.entity.player.EntityPlayer player) {
+        return getLockedEnchantStage(stack, Stages.get(player));
+    }
+
+    public static String getLockedEnchantStage(ItemStack stack, java.util.Set<String> owned) {
         if (stack.isEmpty() || ENCHANT_STAGES.isEmpty()) return null;
         for (Entry<Enchantment, Integer> enchant : EnchantmentHelper.getEnchantments(stack).entrySet()) {
             String stage = ENCHANT_STAGES.get(enchant.getKey(), enchant.getValue());
-            if (stage != null && !Stages.has(player, stage)) return stage;
+            if (stage != null && !owned.contains(stage)) return stage;
         }
         return null;
     }
 
     private static String getUnfamiliarName (ItemStack stack) {
 
-        return CUSTOM_NAMES.containsKey(stack) ? CUSTOM_NAMES.get(stack) : "Unfamiliar Item";
+        String name = CUSTOM_NAMES.get(stack);
+        return name == null ? "Unfamiliar Item" : name;
     }
 
     public static void sendDropMessage (EntityPlayer player, ItemStack stack) {
