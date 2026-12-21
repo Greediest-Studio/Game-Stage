@@ -5,7 +5,7 @@ import org.apache.logging.log4j.Logger;
 
 import com.smd.gamestages.commands.CommandStageTree;
 import com.smd.gamestages.core.itemstages.ItemStages;
-import com.smd.gamestages.core.lootstages.LootConditionStaged;
+import com.smd.gamestages.core.LootStages;
 import com.smd.gamestages.core.mobstages.MobStages;
 import com.smd.gamestages.core.orestages.OreTiersEventHandler;
 import com.smd.gamestages.data.StageCapability;
@@ -50,7 +50,7 @@ public class GameStages {
         StageCapability.register();
         Stages.applyFakePlayerConfig();
         
-        LootConditionManager.registerCondition(new LootConditionStaged.Serializer());
+        LootConditionManager.registerCondition(new LootStages.Serializer());
         MobStages.register();
         MinecraftForge.EVENT_BUS.register(new ItemStages());
         MinecraftForge.EVENT_BUS.register(new OreTiersEventHandler());

@@ -1,4 +1,4 @@
-package com.smd.gamestages.core.effectstages;
+package com.smd.gamestages.core;
 
 import com.smd.gamestages.StageRules;
 import com.smd.gamestages.Tags;

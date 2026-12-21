@@ -1,4 +1,4 @@
-package com.smd.gamestages.core.lootstages;
+package com.smd.gamestages.core;
 
 import java.util.Random;
 
@@ -14,11 +14,11 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.storage.loot.LootContext;
 import net.minecraft.world.storage.loot.conditions.LootCondition;
 
-public class LootConditionStaged implements LootCondition {
+public class LootStages implements LootCondition {
     
     private final String stage;
     
-    public LootConditionStaged (String chanceIn) {
+    public LootStages(String chanceIn) {
         
         this.stage = chanceIn;
     }
@@ -30,23 +30,23 @@ public class LootConditionStaged implements LootCondition {
         return entityPlayer instanceof EntityPlayer ? Stages.has((EntityPlayer) entityPlayer, this.stage) : false;
     }
     
-    public static class Serializer extends LootCondition.Serializer<LootConditionStaged> {
+    public static class Serializer extends LootCondition.Serializer<LootStages> {
         
         public Serializer () {
             
-            super(new ResourceLocation("required_stage"), LootConditionStaged.class);
+            super(new ResourceLocation("required_stage"), LootStages.class);
         }
         
         @Override
-        public void serialize (JsonObject json, LootConditionStaged value, JsonSerializationContext context) {
+        public void serialize (JsonObject json, LootStages value, JsonSerializationContext context) {
             
             json.addProperty("stage_name", value.stage);
         }
         
         @Override
-        public LootConditionStaged deserialize (JsonObject json, JsonDeserializationContext context) {
+        public LootStages deserialize (JsonObject json, JsonDeserializationContext context) {
             
-            return new LootConditionStaged(JsonUtils.getString(json, "stage_name"));
+            return new LootStages(JsonUtils.getString(json, "stage_name"));
         }
     }
 }

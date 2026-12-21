@@ -1,7 +1,7 @@
 package com.smd.gamestages.integration.crafttweaker.stages;
 
 import com.smd.gamestages.StageRegistry;
-import com.smd.gamestages.core.dimstages.DimensionStages;
+import com.smd.gamestages.core.DimensionStages;
 import com.smd.gamestages.core.mobstages.MobStages;
 import com.smd.gamestages.integration.crafttweaker.GameStagesCrT;
 import org.junit.jupiter.api.Test;

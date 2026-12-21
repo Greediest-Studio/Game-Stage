@@ -1,6 +1,6 @@
 package com.smd.gamestages.integration.crafttweaker.dimstages;
 
-import com.smd.gamestages.core.dimstages.DimensionStages;
+import com.smd.gamestages.core.DimensionStages;
 import com.smd.gamestages.integration.crafttweaker.ScriptAction;
 import crafttweaker.annotations.ZenRegister;
 import stanhebben.zenscript.annotations.ZenClass;

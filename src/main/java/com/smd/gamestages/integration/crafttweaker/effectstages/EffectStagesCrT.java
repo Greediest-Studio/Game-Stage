@@ -1,6 +1,6 @@
 package com.smd.gamestages.integration.crafttweaker.effectstages;
 
-import com.smd.gamestages.core.effectstages.EffectStages;
+import com.smd.gamestages.core.EffectStages;
 import com.smd.gamestages.integration.crafttweaker.ScriptAction;
 import crafttweaker.annotations.ZenRegister;
 import crafttweaker.api.minecraft.CraftTweakerMC;
