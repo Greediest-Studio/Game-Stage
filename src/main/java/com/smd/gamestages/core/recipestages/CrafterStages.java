@@ -1,5 +1,9 @@
 package com.smd.gamestages.core.recipestages;
 
+import com.smd.gamestages.StageRegistry;
+
+import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -20,11 +24,26 @@ public final class CrafterStages {
     }
 
     public static void setContainerStages(String container, String[] stages) {
-        containers.put(container, stages);
+        merge(containers, container, stages);
     }
 
     public static void setPackageStages(String packageName, String[] stages) {
-        packages.put(packageName, stages);
+        merge(packages, packageName, stages);
+    }
+
+    private static void merge(Map<String, String[]> groups, String key, String[] stages) {
+        LinkedHashSet<String> merged = new LinkedHashSet<>(Arrays.asList(groups.getOrDefault(key, new String[0])));
+        for (String stage : stages) merged.add(StageRegistry.validate(stage));
+        merged.forEach(StageRegistry::register);
+        groups.put(key, merged.toArray(new String[0]));
+    }
+
+    public static String[] getContainerStages(String container) {
+        return containers.getOrDefault(container, new String[0]).clone();
+    }
+
+    public static String[] getPackageStages(String packageName) {
+        return packages.getOrDefault(packageName, new String[0]).clone();
     }
 
     static boolean allows (String container, String stage) {

@@ -17,9 +17,9 @@ commands.gamestage.clear.target=You lost %d stages!
 
 commands.gamestage.playeronly=Sorry, players only!
 gui.gamestages.recipestages.stage=Required stage: %s
-commands.zenstages.stages.success=Registered Stages: %s.
-commands.zenstages.giveAll.success=Successfully given %s Stages to %s.
-commands.zenstages.removeAll.success=Successfully removed %s Stages to %s.
+commands.gamestage.list.success=Registered stages: %s.
+commands.gamestage.giveAll.success=Granted %s registered stages to %s.
+commands.gamestage.removeAll.success=Removed %s registered stages from %s.
 
 tooltip.itemstages.name.default=Unfamiliar Item
 tooltip.itemstages.description=You do not know how to use this yet.

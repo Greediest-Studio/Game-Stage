@@ -14,9 +14,6 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 @Config(modid = Tags.MOD_ID)
 public class Configuration {
 
-    @Config.Name("Debug")
-    public static Debug debug = new Debug();
-
     @Config.Name("Recipe Stages")
     public static RecipeStages recipeStages = new RecipeStages();
 
@@ -67,12 +64,6 @@ public class Configuration {
 
         @Config.Comment("Log individual output rules and recipe replacements in the CraftTweaker log.")
         public boolean logRecipeDetails = false;
-    }
-
-    public static class Debug {
-        @Config.Comment("Debug logging for any kind of syncing or changes to a players stage.")
-        @Config.Name("Log Debug Data")
-        public boolean logDebug = true;
     }
 
     public static class HardcoreItemStages {

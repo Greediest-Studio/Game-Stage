@@ -1,7 +1,8 @@
 package com.smd.gamestages.integration.crafttweaker.itemstages;
 
+import com.smd.gamestages.StageRegistry;
+
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.StringJoiner;
 import java.util.function.Consumer;
@@ -27,6 +28,28 @@ import stanhebben.zenscript.annotations.ZenMethod;
 @ZenRegister
 @ZenClass("mods.ItemStages")
 public class ItemStagesCrT {
+
+    @ZenMethod
+    public static String getStage(IItemStack item) {
+        return ItemStages.getStage(CraftTweakerMC.getItemStack(item));
+    }
+
+    @ZenMethod
+    public static boolean isStaged(IItemStack item) {
+        return getStage(item) != null;
+    }
+
+    @ZenMethod
+    public static String getModStage(String modId) {
+        return ItemStages.ITEM_STAGES.getModStage(modId);
+    }
+
+    @ZenMethod
+    public static String[] getLiquidStages(ILiquidStack liquid) {
+        return ItemStages.FLUID_STAGES.entries().stream()
+                .filter(entry -> entry.getValue().isFluidEqual(CraftTweakerMC.getLiquidStack(liquid)))
+                .map(entry -> entry.getKey()).distinct().toArray(String[]::new);
+    }
 
     @ZenMethod
     public static void addItemStage (String stage, IIngredient input) {
@@ -56,10 +79,11 @@ public class ItemStagesCrT {
     @ZenMethod
     public static void stageModItems (String stage, String modid) {
 
-        stageModItems(stage, modid, Collections.emptyList());
+        stageModItems(stage, modid, new IItemStack[0]);
     }
 
-    public static void stageModItems (String stage, String modid, Iterable<IItemStack> overrides) {
+    @ZenMethod
+    public static void stageModItems (String stage, String modid, IItemStack[] overrides) {
 
         final List<ItemStack> stacks = new ArrayList<>();
         for (final IItemStack override : overrides) {
@@ -128,7 +152,7 @@ public class ItemStagesCrT {
     public static void stageTooltip (String stage, String tip) {
 
         ScriptAction.apply("Restricting tooltips that start with \"" + tip + "\" to stage " + stage,
-                () -> ItemStages.tooltipStages.put(stage, tip));
+                () -> ItemStages.tooltipStages.put(StageRegistry.register(stage), tip));
     }
 
     @ZenMethod
@@ -143,7 +167,7 @@ public class ItemStagesCrT {
             if (stack == null) {
                 throw new IllegalArgumentException("Could not stage null liquid");
             }
-            ItemStages.FLUID_STAGES.put(stage, CraftTweakerMC.getLiquidStack(stack));
+            ItemStages.FLUID_STAGES.put(StageRegistry.register(stage), CraftTweakerMC.getLiquidStack(stack));
             if (stageBucket) {
                 ItemStack bucket = FluidUtil.getFilledBucket(CraftTweakerMC.getLiquidStack(stack));
                 if (!bucket.isEmpty()) {

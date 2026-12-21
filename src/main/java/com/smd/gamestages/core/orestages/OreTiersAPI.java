@@ -1,5 +1,7 @@
 package com.smd.gamestages.core.orestages;
 
+import com.smd.gamestages.StageRegistry;
+
 import com.smd.gamestages.GameStages;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -155,7 +157,7 @@ public final class OreTiersAPI {
             GameStages.LOGGER.info(String.format("Attempted to register duplicate replacement for %s on stage %s. It will be replaced.", original.toString(), stage));
         }
 
-        STATE_MAP.put(original, new Tuple<>(stage, replacement));
+        STATE_MAP.put(original, new Tuple<>(StageRegistry.register(stage), replacement));
 
         addRelevantState(original);
         addRelevantState(replacement);

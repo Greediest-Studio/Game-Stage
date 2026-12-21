@@ -1,3 +1,7 @@
+commands.gamestage.list.success=已注册阶段：%s。
+commands.gamestage.giveAll.success=已将 %s 个已注册阶段授予 %s。
+commands.gamestage.removeAll.success=已从 %2$s 移除 %1$s 个已注册阶段。
+
 gui.gamestages.recipestages.stage=所需阶段：%s
 
 tooltip.itemstages.name.default=§5§ka§r §d未知物品 §5§ka§r

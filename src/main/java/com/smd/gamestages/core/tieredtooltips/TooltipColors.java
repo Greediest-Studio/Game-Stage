@@ -1,5 +1,7 @@
 package com.smd.gamestages.core.tieredtooltips;
 
+import com.smd.gamestages.StageRegistry;
+
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -11,7 +13,7 @@ public final class TooltipColors {
     }
 
     public static void set(String stage, int background, int borderStart, int borderEnd) {
-        COLORS.put(stage, new Colors(background, borderStart, borderEnd));
+        COLORS.put(StageRegistry.register(stage), new Colors(background, borderStart, borderEnd));
     }
 
     static Colors get(String stage) {

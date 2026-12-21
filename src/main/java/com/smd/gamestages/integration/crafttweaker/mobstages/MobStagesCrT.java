@@ -15,6 +15,16 @@ import stanhebben.zenscript.annotations.ZenMethod;
 public class MobStagesCrT {
 
     @ZenMethod
+    public static String getStage(String entityId) {
+        return MobStages.getStage(entityId, null);
+    }
+
+    @ZenMethod
+    public static String getStage(String entityId, int dimension) {
+        return MobStages.getStage(entityId, dimension);
+    }
+
+    @ZenMethod
     public static void addStage (String stage, String entityId) {
 
         ScriptAction.apply("Adding " + entityId + " to stage " + stage,

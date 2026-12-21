@@ -1,5 +1,7 @@
 package com.smd.gamestages.core.dimstages;
 
+import com.smd.gamestages.StageRegistry;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -24,7 +26,12 @@ public final class DimensionStages {
 
     public static void addDimensionStage (String stage, int dimension) {
 
-        REQUIRED_STAGES.put(dimension, stage);
+        String name = StageRegistry.register(stage);
+        StageRegistry.warnConflict(dimension, REQUIRED_STAGES.put(dimension, name), name);
+    }
+
+    public static String getStage(int dimension) {
+        return REQUIRED_STAGES.get(dimension);
     }
 
     @SubscribeEvent

@@ -3,7 +3,6 @@ package com.smd.gamestages;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import com.smd.gamestages.commands.CommandBatchStages;
 import com.smd.gamestages.commands.CommandStageTree;
 import com.smd.gamestages.core.dimstages.DimensionStages;
 import com.smd.gamestages.core.itemstages.ItemStages;
@@ -13,7 +12,6 @@ import com.smd.gamestages.core.orestages.OreTiersEventHandler;
 import com.smd.gamestages.data.StageCapability;
 import com.smd.gamestages.integration.baubles.PouchBaublesCompat;
 import com.smd.gamestages.integration.crafttweaker.recipestages.RecipeStages;
-import com.smd.gamestages.integration.crafttweaker.stages.ZenStager;
 import com.smd.gamestages.integration.tconstruct.TinkerStages;
 import com.smd.gamestages.integration.theoneprobe.TOPCompatibility;
 import com.smd.gamestages.network.PacketSyncStages;
@@ -89,8 +87,5 @@ public class GameStages {
     public void serverStarting (FMLServerStartingEvent event) {
 
         event.registerServerCommand(COMMAND);
-        if (Loader.isModLoaded("crafttweaker")) {
-            event.registerServerCommand(new CommandBatchStages(ZenStager::getDeclaredStageNames));
-        }
     }
 }

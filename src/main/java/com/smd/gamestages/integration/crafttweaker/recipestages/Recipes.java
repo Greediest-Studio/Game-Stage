@@ -1,5 +1,7 @@
 package com.smd.gamestages.integration.crafttweaker.recipestages;
 
+import com.smd.gamestages.StageRegistry;
+
 import com.smd.gamestages.integration.crafttweaker.recipestages.RecipeStages;
 import com.smd.gamestages.config.Configuration;
 import com.smd.gamestages.core.recipestages.RecipeStage;
@@ -27,14 +29,35 @@ import java.util.regex.*;
 @ZenRegister
 public class Recipes {
 
-    public static ActionSetOutputStages actionSetOutputStages;
-    public static ActionSetRegexStages actionSetRegexStages;
-    public static ActionSetNameStages actionSetNameStages;
-    public static ActionSetModidStages actionSetModidStages;
+    private static ActionSetOutputStages actionSetOutputStages;
+    private static ActionSetRegexStages actionSetRegexStages;
+    private static ActionSetNameStages actionSetNameStages;
+    private static ActionSetModidStages actionSetModidStages;
 
     private static final Set<Integer> usedHashes = new HashSet<>();
     private static HashSet<String> usedRecipeNames = new HashSet<>();
 
+
+    @ZenMethod
+    public static String getRecipeStage(String name) {
+        IRecipe recipe = ForgeRegistries.RECIPES.getValue(new ResourceLocation(name));
+        return recipe instanceof RecipeStage ? ((RecipeStage) recipe).getTier() : null;
+    }
+
+    @ZenMethod
+    public static String[] getContainerStages(String container) {
+        return CrafterStages.getContainerStages(container);
+    }
+
+    @ZenMethod
+    public static String[] getPackageStages(String packageName) {
+        return CrafterStages.getPackageStages(packageName);
+    }
+
+    @ZenMethod
+    public static String genRecipeName(String stage, String name) {
+        return "stage_" + StageRegistry.validate(stage).replaceAll("\\s+", "_") + "_" + name;
+    }
 
     @ZenMethod
     public static void setPrintContainers(boolean print) {
@@ -124,11 +147,22 @@ public class Recipes {
 
     @ZenMethod
     public static void setRecipeStageByRegex(String stage, String regexString) {
+        Pattern pattern = Pattern.compile(regexString);
         if(actionSetRegexStages == null) {
             actionSetRegexStages = new ActionSetRegexStages();
-            RecipeStages.LATE_REMOVALS.add(actionSetRegexStages);
         }
-        actionSetRegexStages.addRegex(stage, regexString);
+        actionSetRegexStages.addRegex(stage, pattern);
+    }
+
+    static void queueRegexLast() {
+        if (actionSetRegexStages != null) RecipeStages.LATE_REMOVALS.add(actionSetRegexStages);
+    }
+
+    static void resetActions() {
+        actionSetOutputStages = null;
+        actionSetNameStages = null;
+        actionSetModidStages = null;
+        actionSetRegexStages = null;
     }
 
     @ZenMethod
@@ -142,7 +176,7 @@ public class Recipes {
 
     private static class ActionSetOutputStages implements IAction {
 
-        private final Map<String, List<IItemStack>> outputs = new HashMap<>();
+        private final Map<String, List<IItemStack>> outputs = new LinkedHashMap<>();
 
         public void addOutput(String stage, IIngredient output) {
             List<IItemStack> outputsForStage = this.outputs.computeIfAbsent(stage, k -> new ArrayList<>());
@@ -168,7 +202,6 @@ public class Recipes {
                     }
                 }
             }
-            actionSetOutputStages = null;
         }
 
         @Override
@@ -178,42 +211,34 @@ public class Recipes {
     }
 
     private static class ActionSetRegexStages implements IAction {
+        private final Map<String, List<Pattern>> patterns = new LinkedHashMap<>();
 
-        private final Map<String, List<String>> outputs = new HashMap<>();
-
-        public void addRegex(String stage, String regex) {
-            List<String> outputsForStage = this.outputs.computeIfAbsent(stage, k -> new ArrayList<>());
-            outputsForStage.add(regex);
+        void addRegex(String stage, Pattern pattern) {
+            patterns.computeIfAbsent(stage, key -> new ArrayList<>()).add(pattern);
         }
 
         @Override
         public void apply() {
-
-            Set<Map.Entry<ResourceLocation, IRecipe>> entries = new HashSet<>(ForgeRegistries.RECIPES.getEntries());
-            for(Map.Entry<ResourceLocation, IRecipe> ent : entries) {
-                for(Map.Entry<String, List<String>> entry : outputs.entrySet()) {
-                    for(String s : entry.getValue()) {
-                        Pattern pattern = Pattern.compile(s);
-                        Matcher m = pattern.matcher(ent.getKey().toString());
-                        if(m.matches()) {
-                            replaceRecipe(entry.getKey(), ent.getValue());
-                        }
+            for (IRecipe recipe : new ArrayList<>(ForgeRegistries.RECIPES.getValues())) {
+                if (recipe.getRegistryName() == null) continue;
+                String name = recipe.getRegistryName().toString();
+                patterns.forEach((stage, rules) -> {
+                    if (rules.stream().anyMatch(rule -> rule.matcher(name).matches())) {
+                        replaceRecipe(stage, recipe);
                     }
-
-                }
+                });
             }
-            actionSetRegexStages = null;
         }
 
         @Override
         public String describe() {
-            return "Setting the stages for recipes based on regex, " + outputs.size();
+            return "Setting recipe stages by regex for " + patterns.size() + " stages";
         }
     }
 
     private static class ActionSetNameStages implements IAction {
 
-        private final Map<String, List<String>> outputs = new HashMap<>();
+        private final Map<String, List<String>> outputs = new LinkedHashMap<>();
 
         public void addName(String stage, String name) {
             List<String> outputsForStage = this.outputs.computeIfAbsent(stage, k -> new ArrayList<>());
@@ -234,18 +259,17 @@ public class Recipes {
 
                 }
             }
-            actionSetNameStages = null;
         }
 
         @Override
         public String describe() {
-            return "Setting the stages for recipes based on regex, " + outputs.size();
+            return "Setting the stages for recipes based on name, " + outputs.size();
         }
     }
 
     private static class ActionSetModidStages implements IAction {
 
-        private final Map<String, List<String>> outputs = new HashMap<>();
+        private final Map<String, List<String>> outputs = new LinkedHashMap<>();
 
         public void addModid(String stage, String modid) {
             List<String> outputsForStage = this.outputs.computeIfAbsent(stage, k -> new ArrayList<>());
@@ -266,7 +290,6 @@ public class Recipes {
 
                 }
             }
-            actionSetNameStages = null;
         }
 
         @Override
@@ -280,6 +303,14 @@ public class Recipes {
         if(registryName == null)
             return;
 
+        stage = StageRegistry.validate(stage);
+        IRecipe current = ForgeRegistries.RECIPES.getValue(registryName);
+        if (current instanceof RecipeStage) {
+            String previous = ((RecipeStage) current).getTier();
+            if (previous.equalsIgnoreCase(stage)) return;
+            StageRegistry.warnConflict(registryName, previous, stage);
+        }
+
         int width = 0, height = 0;
         if(iRecipe instanceof IShapedRecipe) {
             width = ((IShapedRecipe) iRecipe).getRecipeWidth();
@@ -290,9 +321,11 @@ public class Recipes {
         }
 
         boolean shapeless = (width == 0 && height == 0);
-        IRecipe recipe = new RecipeStage(stage, iRecipe, shapeless, width, height);
+        IRecipe recipe = new RecipeStage(stage, iRecipe instanceof RecipeStage ? ((RecipeStage) iRecipe).getRecipe() : iRecipe,
+                shapeless, width, height);
         setRecipeRegistryName(recipe, registryName);
         ForgeRegistries.RECIPES.register(recipe);
+        StageRegistry.register(stage);
         RecipeStages.recordReplacement();
 
 
@@ -465,7 +498,9 @@ public class Recipes {
 
         @Override
         public void apply() {
+            StageRegistry.validate(recipe.getTier());
             ForgeRegistries.RECIPES.register(recipe.setRegistryName(new ResourceLocation("crafttweaker", name)));
+            StageRegistry.register(recipe.getTier());
         }
 
         @Override

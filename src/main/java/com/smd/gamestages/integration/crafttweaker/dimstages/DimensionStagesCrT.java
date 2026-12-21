@@ -11,6 +11,11 @@ import stanhebben.zenscript.annotations.ZenMethod;
 public class DimensionStagesCrT {
 
     @ZenMethod
+    public static String getStage(int dimension) {
+        return DimensionStages.getStage(dimension);
+    }
+
+    @ZenMethod
     public static void addDimensionStage (String stage, int id) {
 
         ScriptAction.apply("Dimension " + id + " has been added to stage " + stage,

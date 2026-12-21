@@ -28,6 +28,7 @@ public final class RecipeStages {
     @SubscribeEvent
     public void onActionApply (ActionApplyEvent.Post event) {
 
+        Recipes.queueRegexLast();
         final int replacementActions = LATE_REMOVALS.size();
         replacedRecipes = 0;
         try {
@@ -39,6 +40,7 @@ public final class RecipeStages {
         }
         finally {
             final int completedReplacements = replacedRecipes;
+            Recipes.resetActions();
             LATE_REMOVALS.clear();
             LATE_ADDITIONS.clear();
             if (replacementActions > 0) {

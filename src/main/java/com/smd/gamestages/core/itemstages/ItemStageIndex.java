@@ -1,5 +1,7 @@
 package com.smd.gamestages.core.itemstages;
 
+import com.smd.gamestages.StageRegistry;
+
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
@@ -22,18 +24,26 @@ public final class ItemStageIndex {
 
     public void put (ItemStack stack, String stage) {
 
-        put(items, stack, stage);
+        put(items, stack, StageRegistry.register(stage));
     }
 
     public void putMod (String modId, String stage, Iterable<ItemStack> overrides) {
 
+        stage = StageRegistry.validate(stage);
         final ModRule rule = new ModRule(stage);
         for (final ItemStack override : overrides) {
             if (modId.equals(namespace(override.getItem()))) {
                 put(rule.overrides, override, stage);
             }
         }
-        mods.put(modId, rule);
+        ModRule previous = mods.put(modId, rule);
+        StageRegistry.register(stage);
+        if (previous != null) StageRegistry.warnConflict(modId, previous.stage, stage);
+    }
+
+    public String getModStage(String modId) {
+        ModRule rule = mods.get(modId);
+        return rule == null ? null : rule.stage;
     }
 
     private static void put (Map<Item, Int2ObjectOpenHashMap<Rules>> items, ItemStack stack, String stage) {
@@ -48,13 +58,14 @@ public final class ItemStageIndex {
 
         final NBTTagCompound tag = ruleTag(stack);
         if (tag == null) {
+            StageRegistry.warnConflict(stack, rules.plain, stage);
             rules.plain = stage;
         }
         else {
             if (rules.tagged == null) {
                 rules.tagged = new LinkedHashMap<>();
             }
-            rules.tagged.put(tag.copy(), stage);
+            StageRegistry.warnConflict(stack, rules.tagged.put(tag.copy(), stage), stage);
         }
     }
 

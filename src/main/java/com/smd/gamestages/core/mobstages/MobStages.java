@@ -1,5 +1,7 @@
 package com.smd.gamestages.core.mobstages;
 
+import com.smd.gamestages.StageRegistry;
+
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -28,13 +30,24 @@ public final class MobStages {
 
     public static MobStageInfo getOrCreateStageInfo (String stage, String entityId) {
 
-        return GLOBAL_STAGES.computeIfAbsent(entityId, id -> new MobStageInfo(stage, id));
+        String name = StageRegistry.validate(stage);
+        MobStageInfo info = GLOBAL_STAGES.computeIfAbsent(entityId, id -> new MobStageInfo(StageRegistry.register(name), id));
+        StageRegistry.warnConflict(entityId, info.getStage(), name);
+        return info;
     }
 
     public static MobStageInfo getOrCreateStageInfo (String stage, String entityId, int dimension) {
 
-        return DIMENSION_STAGES.computeIfAbsent(entityId, id -> new HashMap<>())
-                .computeIfAbsent(dimension, dimensionId -> new MobStageInfo(stage, entityId, dimensionId));
+        String name = StageRegistry.validate(stage);
+        MobStageInfo info = DIMENSION_STAGES.computeIfAbsent(entityId, id -> new HashMap<>())
+                .computeIfAbsent(dimension, dimensionId -> new MobStageInfo(StageRegistry.register(name), entityId, dimensionId));
+        StageRegistry.warnConflict(entityId + " in dimension " + dimension, info.getStage(), name);
+        return info;
+    }
+
+    public static String getStage(String entityId, Integer dimension) {
+        MobStageInfo info = dimension == null ? GLOBAL_STAGES.get(entityId) : getStageInfo(entityId, dimension);
+        return info == null ? null : info.getStage();
     }
 
     public static MobStageInfo requireStageInfo (String entityId, Integer dimension) {

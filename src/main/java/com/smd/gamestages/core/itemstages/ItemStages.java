@@ -1,5 +1,7 @@
 package com.smd.gamestages.core.itemstages;
 
+import com.smd.gamestages.StageRegistry;
+
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map.Entry;
@@ -50,6 +52,7 @@ public class ItemStages {
     public static void stageEnchantment(String stage, EnchantmentData enchantment) {
         ItemStack book = new ItemStack(ForgeRegistries.ITEMS.getValue(new ResourceLocation("minecraft:enchanted_book")));
         ItemEnchantedBook.addEnchantment(book, enchantment);
+        stage = StageRegistry.validate(stage);
         ENCHANT_STAGES.put(enchantment, stage);
         ITEM_STAGES.put(book, stage);
     }

@@ -19,6 +19,9 @@ public class CommandStageTree extends CommandTreeBase {
         this.addSubcommand(new CommandStageInfo());
         this.addSubcommand(new CommandCheckStage());
         this.addSubcommand(new CommandStageClear());
+        this.addSubcommand(new CommandBatchStages("list"));
+        this.addSubcommand(new CommandBatchStages("giveAll"));
+        this.addSubcommand(new CommandBatchStages("removeAll"));
     }
     
     @Override

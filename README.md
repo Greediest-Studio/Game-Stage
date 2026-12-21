@@ -1,8 +1,28 @@
+## Stage declarations and migration
+
+Replace `mods.zenstages` builders with direct module calls. Remove `initStage`, `checkConflicts` and `buildAll`. Use the actual stage ID in each call. To keep the old ID for “Early Tools”, pass `"early_tools"` explicitly. IDs are lowercased and spaces are preserved.
+
+```zenscript
+mods.ItemStages.addItemStage("iron", <minecraft:iron_ingot>);
+mods.DimensionStages.addDimensionStage("iron", 7);
+mods.MobStages.addStage("iron", "minecraft:zombie", 7);
+mods.GameStages.declare("chapter_one");
+mods.GameStages.addCustom("machine", "crusher", "iron");
+```
+
+Rules declare stages when applied. Use `declare` for standalone stages. Removing or replacing a rule leaves its stage declared. `mods.GameStages.getStages()` returns a snapshot. `isDeclared(id)` checks the registry. Custom keys can be strings, integers or ingredients. Query them with `getCustomStage(type, key)`, using a concrete item stack for ingredient matching. Register arrays with a loop.
+
+Queries such as `mods.ItemStages.getStage(stack)`, `mods.DimensionStages.getStage(id)` and `mods.MobStages.getStage(entity, dimension)` read applied rules. A missing rule returns null. Dimension-specific mob rules override global rules. Conflicting mob rules in the same scope retain the first declaration. Explicit item rules with the same key and dimension assignments use the latest value.
+
+Recipe replacements run after normal CraftTweaker actions. Regex replacements run last among replacements, before staged recipe additions. `mods.recipestages.Recipes.getRecipeStage(name)` only sees registered recipes. Repeated container and package assignments merge their stage lists.
+
+Operators can use `/gamestage list`, `/gamestage giveAll` and `/gamestage removeAll`. The latter two affect the calling player and only cover registered stages.
+
 ## Mod-wide item stages
 
-`mods.ItemStages.stageModItems` and ZenStages `addModId` set a fallback stage for the item registry namespace. Each call replaces that namespace's previous fallback and does not enumerate item variants. Explicit item rules take precedence, including explicit metadata wildcards.
+`mods.ItemStages.stageModItems(stage, modId)` sets a fallback stage for the item registry namespace. An optional third argument accepts an array of item stacks to exclude. Each call replaces that namespace's previous fallback and does not enumerate item variants. Explicit item rules take precedence, including explicit metadata wildcards.
 
-`removeItemStage` also excludes matching items from the namespace fallback, even if it is registered later. Use exact metadata to exclude one variant, or `:*` without NBT to exclude the whole item. An exclusion with NBT matches stacks that contain the specified tags. ZenStages local and global item overrides also exclude stacks from its fallback. Explicit item, enchantment, and recipe restrictions still apply independently.
+`removeItemStage` also excludes matching items from the namespace fallback, even if it is registered later. Use exact metadata to exclude one variant, or `:*` without NBT to exclude the whole item. An exclusion with NBT matches stacks that contain the specified tags. Explicit item, enchantment, and recipe restrictions still apply independently.
 
 ## Tiered Tooltips
 
