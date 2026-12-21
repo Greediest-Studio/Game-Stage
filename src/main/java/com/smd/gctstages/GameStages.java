@@ -48,6 +48,10 @@ public class GameStages {
         NETWORK.registerMessage(PacketSyncStages.Handler.class, PacketSyncStages.class, 0, Side.CLIENT);
         
         StageCapability.register();
+        if (Loader.isModLoaded("ftbquests") && !Loader.isModLoaded("gamestages")) {
+            com.smd.gctstages.integration.ftbquests.FTBQuestsCompat.register();
+            Stages.questRefresh = com.smd.gctstages.integration.ftbquests.FTBQuestsCompat::refresh;
+        }
         if (Loader.isModLoaded("crafttweaker")) {
             MinecraftForge.EVENT_BUS.register(com.smd.gctstages.integration.crafttweaker.StageEventExpansion.class);
         }

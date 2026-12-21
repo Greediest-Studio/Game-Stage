@@ -51,13 +51,26 @@ public final class OreTiersAPI {
             throw new IllegalArgumentException("No valid blocks to replace with!");
         }
 
-        for (final IBlockState original : originals) {
-            for (final IBlockState replacement : replacements) {
-                if (original == replacement) {
-                    throw new IllegalArgumentException("You can not replace a block with itself!");
-                }
-                OreTiersAPI.addReplacement(stage, original, replacement, allowDefaultDrop);
+        // Every source receives the same final target. Check the entire batch before changing any rule.
+        Set<IBlockState> sources = new LinkedHashSet<>(originals);
+        if (!Collections.disjoint(sources, replacements)) {
+            throw new IllegalArgumentException("You can not replace a block with itself!");
+        }
+        IBlockState target = replacements.get(replacements.size() - 1);
+        validateTarget(sources, target);
+        for (IBlockState original : sources) putReplacement(stage, original, target, allowDefaultDrop);
+    }
+
+    private static void validateTarget(Set<IBlockState> sources, IBlockState target) {
+        Set<IBlockState> visited = new HashSet<>();
+        IBlockState state = target;
+        while (true) {
+            if (sources.contains(state) || !visited.add(state)) {
+                throw new IllegalArgumentException("Cyclic ore replacement through " + state + " targeting " + target);
             }
+            Tuple<String, IBlockState> rule = STATE_MAP.get(state);
+            if (rule == null) return;
+            state = rule.getSecond();
         }
     }
 
@@ -158,6 +171,11 @@ public final class OreTiersAPI {
      * @param replacement The state to replace it with.
      */
     public static void addReplacement(@Nonnull String stage, @Nonnull IBlockState original, @Nonnull IBlockState replacement, boolean defAllow) {
+        validateTarget(Collections.singleton(original), replacement);
+        putReplacement(stage, original, replacement, defAllow);
+    }
+
+    private static void putReplacement(String stage, IBlockState original, IBlockState replacement, boolean defAllow) {
         if (hasReplacement(original)) {
             GameStages.LOGGER.info(String.format("Attempted to register duplicate replacement for %s on stage %s. It will be replaced.", original.toString(), stage));
         }
@@ -169,9 +187,8 @@ public final class OreTiersAPI {
 
         REPLACEMENT_IDS.put(original.getBlock().getRegistryName().toString(), replacement.getBlock().getRegistryName().toString());
 
-        if (defAllow) {
-            NON_DEFAULTING.add(original);
-        }
+        NON_DEFAULTING.remove(original);
+        if (defAllow) NON_DEFAULTING.add(original);
     }
 
     /**
@@ -181,6 +198,7 @@ public final class OreTiersAPI {
      */
     public static void removeReplacement(IBlockState state) {
         STATE_MAP.remove(state);
+        NON_DEFAULTING.remove(state);
     }
 
     /**

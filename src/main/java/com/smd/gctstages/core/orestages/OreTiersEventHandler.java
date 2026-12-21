@@ -3,6 +3,8 @@ package com.smd.gctstages.core.orestages;
 import com.smd.gctstages.util.BlockUtils;
 import com.smd.gctstages.GameStages;
 import com.smd.gctstages.Stages;
+import java.util.HashSet;
+import java.util.Set;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.NonNullList;
@@ -20,13 +22,24 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 public class OreTiersEventHandler {
 
+    // Forge can post the same event again while evaluating a replacement. Different
+    // event kinds can legitimately query the same state (e.g. speed and harvest).
+    private final ThreadLocal<Set<IBlockState>> harvesting = ThreadLocal.withInitial(HashSet::new);
+    private final ThreadLocal<Set<IBlockState>> mining = ThreadLocal.withInitial(HashSet::new);
+    private final ThreadLocal<Set<IBlockState>> dropping = ThreadLocal.withInitial(HashSet::new);
+
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onHarvestCheck(PlayerEvent.HarvestCheck event) {
         final Tuple<String, IBlockState> stageInfo = OreTiersAPI.getStageInfo(event.getTargetBlock());
 
         if (stageInfo != null && !Stages.has(event.getEntityPlayer(), stageInfo.getFirst())) {
-            // Check if player can harvest the hidden block instead of this one.
-            event.setCanHarvest(event.getEntityPlayer().canHarvestBlock(stageInfo.getSecond()));
+            Set<IBlockState> active = harvesting.get();
+            if (!active.add(event.getTargetBlock())) return;
+            try {
+                event.setCanHarvest(event.getEntityPlayer().canHarvestBlock(stageInfo.getSecond()));
+            } finally {
+                active.remove(event.getTargetBlock());
+            }
         }
     }
 
@@ -64,8 +77,13 @@ public class OreTiersEventHandler {
 
             // Checks if the block has a stage and the player is not valid to break it.
             if (stageInfo != null && (event.getEntityPlayer() == null || !Stages.has(event.getEntityPlayer(), stageInfo.getFirst()))) {
-                // Sets the new break speed to match the replacement block
-                event.setNewSpeed(BlockUtils.getBreakSpeedToMatch(event.getState(), stageInfo.getSecond(), event.getEntityPlayer().world, event.getEntityPlayer(), event.getPos()));
+                Set<IBlockState> active = mining.get();
+                if (!active.add(event.getState())) return;
+                try {
+                    event.setNewSpeed(BlockUtils.getBreakSpeedToMatch(event.getState(), stageInfo.getSecond(), event.getEntityPlayer().world, event.getEntityPlayer(), event.getPos()));
+                } finally {
+                    active.remove(event.getState());
+                }
             }
         } catch (final Exception e) {
             GameStages.LOGGER.trace("Error calculating mining speed!", e);
@@ -76,26 +94,22 @@ public class OreTiersEventHandler {
     public void onBlockDrops(HarvestDropsEvent event) {
         final Tuple<String, IBlockState> stageInfo = OreTiersAPI.getStageInfo(event.getState());
 
-        // Checks if the block has a stage
-        if (stageInfo != null) {
-            // If player is null, and the block is on the non defaulting whitelist, ignore it.
-            if (event.getHarvester() == null && OreTiersAPI.NON_DEFAULTING.contains(event.getState())) {
-                return;
-            }
+        if (stageInfo == null) return;
+        if (event.getHarvester() == null ? OreTiersAPI.NON_DEFAULTING.contains(event.getState())
+                : Stages.has(event.getHarvester(), stageInfo.getFirst())) return;
 
-            // If player is null, and the block is not on the whitelist, or the player doesn't
-            // have the correct stage
-            else if (event.getHarvester() == null || !Stages.has(event.getHarvester(), stageInfo.getFirst())) {
-                // Clear the drop list and add the correct drops
-                event.getDrops().clear();
-
-                final NonNullList<ItemStack> drops = NonNullList.create();
-                stageInfo.getSecond().getBlock().getDrops(drops, event.getWorld(), event.getPos(), stageInfo.getSecond(), event.getFortuneLevel());
-                event.getDrops().addAll(drops);
-
-                // Reset the drop chance
-                event.setDropChance(ForgeEventFactory.fireBlockHarvesting(event.getDrops(), event.getWorld(), event.getPos(), stageInfo.getSecond(), event.getFortuneLevel(), event.getDropChance(), event.isSilkTouching(), event.getHarvester()));
-            }
+        Set<IBlockState> active = dropping.get();
+        if (!active.add(event.getState())) return;
+        try {
+            IBlockState target = stageInfo.getSecond();
+            NonNullList<ItemStack> drops = NonNullList.create();
+            target.getBlock().getDrops(drops, event.getWorld(), event.getPos(), target, event.getFortuneLevel());
+            event.getDrops().clear();
+            event.getDrops().addAll(drops);
+            event.setDropChance(ForgeEventFactory.fireBlockHarvesting(event.getDrops(), event.getWorld(), event.getPos(),
+                    target, event.getFortuneLevel(), event.getDropChance(), event.isSilkTouching(), event.getHarvester()));
+        } finally {
+            active.remove(event.getState());
         }
     }
 }

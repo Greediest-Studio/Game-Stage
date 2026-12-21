@@ -7,7 +7,8 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.living.LivingEvent.LivingUpdateEvent;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
+import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import slimeknights.tconstruct.library.events.TinkerCraftingEvent.ToolCraftingEvent;
 import slimeknights.tconstruct.library.events.TinkerCraftingEvent.ToolModifyEvent;
@@ -120,42 +121,48 @@ public final class TinkerStages {
     }
 
     @SubscribeEvent
-    public void onLivingUpdate (LivingUpdateEvent event) {
+    public void onPlayerTick(TickEvent.PlayerTickEvent event) {
 
-        if (event.getEntityLiving() instanceof EntityPlayer && !event.getEntityLiving().world.isRemote) {
+        if (event.phase != TickEvent.Phase.START || event.side != Side.SERVER) return;
+        boolean checkType = !TinkerStageRules.TOOL_CRAFTING_STAGES.isEmpty();
+        boolean checkMaterials = !TinkerStageRules.TOOL_MATERIAL_STAGES.isEmpty();
+        boolean checkModifiers = !TinkerStageRules.TOOL_MODIFIER_STAGES.isEmpty();
+        if (!checkType && !checkMaterials && !checkModifiers) return;
 
-            final EntityPlayer player = (EntityPlayer) event.getEntityLiving();
-            final ItemStack stack = player.getHeldItemMainhand();
+        EntityPlayer player = event.player;
+        ItemStack stack = player.getHeldItemMainhand();
+        if (stack.isEmpty()) return;
+        net.minecraft.nbt.NBTTagCompound tag = stack.getTagCompound();
+        checkMaterials = checkMaterials && tag != null && tag.hasKey("Base", 10)
+                && tag.getCompoundTag("Base").hasKey("Materials", 9);
+        checkModifiers = checkModifiers && tag != null && tag.hasKey("Modifiers", 9);
+        String itemId = checkType ? getItemId(stack) : null;
+        checkType = checkType && TinkerStageRules.TOOL_CRAFTING_STAGES.containsKey(itemId);
+        if (!checkType && !checkMaterials && !checkModifiers) return;
 
-            if (!stack.isEmpty()) {
-                final Set<String> stageData = Stages.get(player);
-                final String itemId = getItemId(stack);
+        Set<String> stageData = Stages.get(player);
+        if (checkType && !Stages.any(stageData, TinkerStageRules.TOOL_CRAFTING_STAGES.get(itemId))) {
+            player.sendMessage(new TextComponentString("You dropped the " + stack.getDisplayName() + "! Further progression is needed to wield this type of tool."));
+            player.dropItem(true);
+            return;
+        }
 
-                if (TinkerStageRules.TOOL_CRAFTING_STAGES.containsKey(itemId) && !Stages.any(stageData, TinkerStageRules.TOOL_CRAFTING_STAGES.get(itemId))) {
-
-                    player.sendMessage(new TextComponentString("You dropped the " + stack.getDisplayName() + "! Further progression is needed to wield this type of tool."));
+        if (checkMaterials) {
+            for (Material material : TinkerUtil.getMaterialsFromTagList(TagUtil.getBaseMaterialsTagList(stack))) {
+                if (TinkerStageRules.TOOL_MATERIAL_STAGES.containsKey(material.identifier) && !Stages.any(stageData, TinkerStageRules.TOOL_MATERIAL_STAGES.get(material.identifier))) {
+                    player.sendMessage(new TextComponentString("You dropped the " + stack.getDisplayName() + "! Further progression is needed to wield " + material.getLocalizedName() + " tools."));
                     player.dropItem(true);
                     return;
                 }
+            }
+        }
 
-                for (final Material material : TinkerUtil.getMaterialsFromTagList(TagUtil.getBaseMaterialsTagList(stack))) {
-
-                    if (TinkerStageRules.TOOL_MATERIAL_STAGES.containsKey(material.identifier) && !Stages.any(stageData, TinkerStageRules.TOOL_MATERIAL_STAGES.get(material.identifier))) {
-
-                        player.sendMessage(new TextComponentString("You dropped the " + stack.getDisplayName() + "! Further progression is needed to wield " + material.getLocalizedName() + " tools."));
-                        player.dropItem(true);
-                        return;
-                    }
-                }
-
-                for (final IModifier modifier : TinkerUtil.getModifiers(stack)) {
-
-                    if (TinkerStageRules.TOOL_MODIFIER_STAGES.containsKey(modifier.getIdentifier()) && !Stages.any(stageData, TinkerStageRules.TOOL_MODIFIER_STAGES.get(modifier.getIdentifier()))) {
-
-                        player.sendMessage(new TextComponentString("You dropped the " + stack.getDisplayName() + "! Further progression is needed to use the " + modifier.getLocalizedName() + " modifier."));
-                        player.dropItem(true);
-                        return;
-                    }
+        if (checkModifiers) {
+            for (IModifier modifier : TinkerUtil.getModifiers(stack)) {
+                if (TinkerStageRules.TOOL_MODIFIER_STAGES.containsKey(modifier.getIdentifier()) && !Stages.any(stageData, TinkerStageRules.TOOL_MODIFIER_STAGES.get(modifier.getIdentifier()))) {
+                    player.sendMessage(new TextComponentString("You dropped the " + stack.getDisplayName() + "! Further progression is needed to use the " + modifier.getLocalizedName() + " modifier."));
+                    player.dropItem(true);
+                    return;
                 }
             }
         }

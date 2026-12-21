@@ -199,6 +199,7 @@ public class ItemStages {
                             if (tooltipLine.startsWith(restricted)) {
 
                                 iterator.remove();
+                                break;
                             }
                         }
                     }

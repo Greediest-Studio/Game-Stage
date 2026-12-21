@@ -20,6 +20,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraftforge.common.util.FakePlayer;
 
 public final class Stages {
+    static java.util.function.Consumer<EntityPlayerMP> questRefresh;
 
     private static volatile Map<String, Set<String>> fakeStages = Collections.emptyMap();
 
@@ -90,7 +91,11 @@ public final class Stages {
             GameStageEvent event = grant ? new GameStageEvent.Add(player, name)
                                          : new GameStageEvent.Remove(player, name);
             if (MinecraftForge.EVENT_BUS.post(event)) return false;
-            return grant ? data.add(name) : data.remove(name);
+            boolean changed = grant ? data.add(name) : data.remove(name);
+            if (changed && questRefresh != null && player instanceof EntityPlayerMP) {
+                questRefresh.accept((EntityPlayerMP) player);
+            }
+            return changed;
         } finally {
             active.remove(name);
             if (active.isEmpty()) pending.remove(data);
