@@ -1,3 +1,15 @@
+gctstages.flight.denied=当前无法飞行。
+commands.gamestage.add.sender=已为 %2$s 解锁阶段 %1$s。
+commands.gamestage.add.target=你解锁了阶段 %s！
+commands.gamestage.remove.sender=已为 %2$s 移除阶段 %1$s。
+commands.gamestage.remove.target=你失去了阶段 %s。
+commands.gamestage.check.failure=%s 尚未解锁阶段 %s。
+commands.gamestage.check.success=%s 已解锁阶段 %s。
+commands.gamestage.info.empty=你尚未解锁任何阶段。
+commands.gamestage.info.noplayer=找不到玩家。
+commands.gamestage.clear.sender=已清除 %2$s 的 %1$s 个阶段。
+commands.gamestage.clear.target=你失去了 %s 个阶段。
+commands.gamestage.playeronly=仅玩家可用。
 commands.gamestage.list.success=已注册阶段：%s。
 commands.gamestage.giveAll.success=已将 %s 个已注册阶段授予 %s。
 commands.gamestage.removeAll.success=已从 %2$s 移除 %1$s 个已注册阶段。

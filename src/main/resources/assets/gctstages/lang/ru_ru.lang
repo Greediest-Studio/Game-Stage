@@ -1,0 +1,51 @@
+gctstages.flight.denied=Полёт сейчас запрещён.
+commands.gamestage.list.success=Зарегистрированные этапы: %s.
+commands.gamestage.giveAll.success=Открыто этапов для %2$s — %1$s.
+commands.gamestage.removeAll.success=Удалено этапов у %2$s — %1$s.
+tooltip.itemstages.name.default=Неизвестный предмет
+tooltip.itemstages.description=Вы пока не знаете, как этим пользоваться.
+tooltip.itemstages.info=Сначала откройте этап %s.
+tooltip.itemstages.stage=Этап:
+tooltip.itemstages.enchant=Для использования предмета изучите его чары.
+message.itemstages.drop=Вы выбросили %s.
+message.itemstages.attack=Изучите чары, чтобы наносить урон предметом %s.
+item.gamestages.pouch.name=Мешочек неизвестного
+pouchofunknown.drop_message=Вы выбросили %s. %sОткройте нужный этап или используйте мешочек неизвестного.
+pouchofunknown.full_message=Вы выбросили %s. %sМешочек заполнен.
+pouchofunknown.destroy_message=Предмет %s уничтожен. %sОткройте нужный этап или носите мешочек неизвестного.
+pouchofunknown.full_destroy_message=Предмет %s уничтожен. %sМешочек заполнен.
+pouchofunknown.pickup_message=Предмет %s помещён в мешочек.
+pouchofunknown.open_message_empty=В мешочке пока нет доступных предметов.
+pouchofunknown.open_message=Извлечено стопок предметов: %s.
+pouchofunknown.tooltip.pickupable=Можно извлечь стопок: %s
+pouchofunknown.tooltip.total=Хранится стопок: %s
+pouchofunknown.tooltip.maxcapacity=Вместимость в стопках: %s
+pouchofunknown.config.show_message=Сообщения в чате
+pouchofunknown.config.pouch_capacity=Вместимость мешочка
+pouchofunknown.config.show_item_name=Показывать название предмета
+pouchofunknown.config.destroy_item_without_pouch=Уничтожать предметы без мешочка
+pouchofunknown.config.disabled_stages=Отключённые этапы
+pouchofunknown.unfamiliar.default.name=Неизвестный предмет
+pouchofunknown.disabled_item_message=Запрещённый предмет уничтожен.
+pouchofunknown.cant_pickup_message=Для подбора неизвестного предмета нужен мешочек.
+pouchofunknown.cant_pickup_pouch_full_message=Мешочек заполнен!
+pouchofunknown.config.pickup_event=Проверять подбор предметов
+pouchofunknown.open_message_full_inventory=Инвентарь заполнен! Присядьте и нажмите ПКМ по мешочку, чтобы выбросить лишние предметы.
+#Commands
+
+commands.gamestage.add.sender=Этап %s разблокирован для %s!
+commands.gamestage.add.target=Вы разблокировали этап %s!
+
+commands.gamestage.remove.sender=Этап %s был удалён у %s!
+commands.gamestage.remove.target=Вы потеряли доступ к этапу %s!
+
+commands.gamestage.check.failure=У %s нет этапа %s
+commands.gamestage.check.success=У %s есть этап %s
+
+commands.gamestage.info.empty=У Вас нет разблокированных этапов!
+commands.gamestage.info.noplayer=Не найдено ни одного игрока!
+
+commands.gamestage.clear.sender=%d этапов было удалено у %s
+commands.gamestage.clear.target=Вы потеряли %d этапов!
+
+commands.gamestage.playeronly=Извините, только для игроков!

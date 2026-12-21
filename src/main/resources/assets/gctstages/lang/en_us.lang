@@ -1,3 +1,4 @@
+gctstages.flight.denied=Flight is restricted here.
 #Commands
 
 commands.gamestage.add.sender=Stage %s unlocked for %s!
