@@ -1,9 +1,0 @@
-{
-  "required": true,
-  "minVersion": "0.8.7",
-  "package": "com.smd.gamestages.mixin",
-  "compatibilityLevel": "JAVA_8",
-  "refmap": "${mixin_refmap}",
-  "client": ["client.BlockModelShapesMixin", "client.ItemModelMesherMixin"],
-  "injectors": {"defaultRequire": 1}
-}

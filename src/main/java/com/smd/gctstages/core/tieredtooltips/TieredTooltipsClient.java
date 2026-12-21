@@ -1,0 +1,36 @@
+package com.smd.gctstages.core.tieredtooltips;
+
+import com.smd.gctstages.Stages;
+import com.smd.gctstages.core.itemstages.ItemStages;
+import com.smd.gctstages.config.Configuration;
+import net.minecraft.client.Minecraft;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraftforge.client.event.RenderTooltipEvent;
+import net.minecraftforge.fml.common.eventhandler.EventPriority;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
+
+@SideOnly(Side.CLIENT)
+public final class TieredTooltipsClient {
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void onTooltipColor (RenderTooltipEvent.Color event) {
+        final String stage = ItemStages.getStage(event.getStack());
+        final TooltipColors.Colors colors = TooltipColors.get(stage);
+        if (colors == null) {
+            return;
+        }
+
+        if (Configuration.tieredTooltips.respectLockedStages) {
+            final EntityPlayer player = Minecraft.getMinecraft().player;
+            if (player == null || !Stages.has(player, stage)) {
+                return;
+            }
+        }
+
+        event.setBackground(colors.background);
+        event.setBorderStart(colors.borderStart);
+        event.setBorderEnd(colors.borderEnd);
+    }
+}
