@@ -7,7 +7,7 @@ import com.smd.gamestages.commands.CommandBatchStages;
 import com.smd.gamestages.commands.CommandStageTree;
 import com.smd.gamestages.core.dimstages.DimensionStages;
 import com.smd.gamestages.core.itemstages.ItemStages;
-import com.smd.gamestages.core.loot.LootConditionStaged;
+import com.smd.gamestages.core.lootstages.LootConditionStaged;
 import com.smd.gamestages.core.mobstages.MobStages;
 import com.smd.gamestages.core.orestages.OreTiersEventHandler;
 import com.smd.gamestages.data.StageCapability;

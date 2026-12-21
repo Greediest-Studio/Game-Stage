@@ -1,4 +1,4 @@
-package com.smd.gamestages.core.loot;
+package com.smd.gamestages.core.lootstages;
 
 import java.util.Random;
 

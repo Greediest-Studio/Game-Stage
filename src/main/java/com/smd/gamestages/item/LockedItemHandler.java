@@ -1,4 +1,4 @@
-package com.smd.gamestages.core.pouch;
+package com.smd.gamestages.item;
 
 import com.smd.gamestages.Stages;
 import com.smd.gamestages.Tags;
@@ -30,7 +30,7 @@ public final class LockedItemHandler {
 
         EntityPlayer player = event.player;
         InventoryPlayer inventory = player.inventory;
-        boolean fullInventory = "FULL_INVENTORY".equals(Configuration.lockedItems.dropScope);
+        boolean fullInventory = Configuration.lockedItems.dropScope == Configuration.DropScope.FULL_INVENTORY;
         int armorStart = inventory.mainInventory.size();
         int offhandStart = armorStart + inventory.armorInventory.size();
         ItemStack pouch = null;

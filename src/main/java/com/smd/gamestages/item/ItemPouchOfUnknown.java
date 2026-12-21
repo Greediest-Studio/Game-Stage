@@ -1,4 +1,4 @@
-package com.smd.gamestages.core.pouch;
+package com.smd.gamestages.item;
 
 import com.smd.gamestages.Tags;
 import com.smd.gamestages.config.Configuration;
@@ -25,6 +25,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.client.event.ModelRegistryEvent;
 import net.minecraftforge.client.model.ModelLoader;
 import net.minecraftforge.event.RegistryEvent;
+import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
@@ -37,10 +38,10 @@ import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-import static com.smd.gamestages.core.pouch.LockedItemHandler.isUnlocked;
+import static com.smd.gamestages.item.LockedItemHandler.isUnlocked;
 
 
-@net.minecraftforge.fml.common.Mod.EventBusSubscriber(modid = Tags.MOD_ID)
+@Mod.EventBusSubscriber(modid = Tags.MOD_ID)
 public class ItemPouchOfUnknown extends Item {
 
     private static final ResourceLocation POUCH_ID = new ResourceLocation("pouchofunknown", "pouch");

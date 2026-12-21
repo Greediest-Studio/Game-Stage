@@ -1,4 +1,4 @@
-package com.smd.gamestages.core.pouch;
+package com.smd.gamestages.item;
 
 import com.smd.gamestages.config.Configuration;
 import com.smd.gamestages.util.NbtUtils;

@@ -19,7 +19,6 @@ public class CommandStageTree extends CommandTreeBase {
         this.addSubcommand(new CommandStageInfo());
         this.addSubcommand(new CommandCheckStage());
         this.addSubcommand(new CommandStageClear());
-        this.addSubcommand(new CommandReloadFakePlayers());
     }
     
     @Override
