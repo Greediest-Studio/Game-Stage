@@ -18,6 +18,15 @@ Recipe replacements run after normal CraftTweaker actions. Regex replacements ru
 
 Operators can use `/gamestage list`, `/gamestage giveAll` and `/gamestage removeAll`. The latter two affect the calling player and only cover registered stages.
 
+## Potion effect stages
+
+```zenscript
+mods.EffectStages.addEffectStage("alchemy", <potion:minecraft:speed>);
+mods.EffectStages.addEffectStage("mining", <potion:minecraft:haste>);
+```
+
+Use an effect bracket (`<potion:modid:effect>`). The server checks the receiving player before applying or refreshing a lasting effect at any level. Instant effects and non-player entities are unaffected. Losing a stage leaves existing effects to expire normally. The latest rule for an effect wins. `mods.EffectStages.getStage(<potion:minecraft:speed>)` returns the applied stage or null.
+
 ## Mod-wide item stages
 
 `mods.ItemStages.stageModItems(stage, modId)` sets a fallback stage for the item registry namespace. An optional third argument accepts an array of item stacks to exclude. Each call replaces that namespace's previous fallback and does not enumerate item variants. Explicit item rules take precedence, including explicit metadata wildcards.

@@ -5,6 +5,7 @@ import org.apache.logging.log4j.Logger;
 
 import com.smd.gamestages.commands.CommandStageTree;
 import com.smd.gamestages.core.dimstages.DimensionStages;
+import com.smd.gamestages.core.effectstages.EffectStages;
 import com.smd.gamestages.core.itemstages.ItemStages;
 import com.smd.gamestages.core.lootstages.LootConditionStaged;
 import com.smd.gamestages.core.mobstages.MobStages;
@@ -54,6 +55,7 @@ public class GameStages {
         
         LootConditionManager.registerCondition(new LootConditionStaged.Serializer());
         DimensionStages.register();
+        EffectStages.register();
         MobStages.register();
         MinecraftForge.EVENT_BUS.register(new ItemStages());
         MinecraftForge.EVENT_BUS.register(new OreTiersEventHandler());
