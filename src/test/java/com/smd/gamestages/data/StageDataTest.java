@@ -67,7 +67,7 @@ class StageDataTest {
         original.add("shared");
         StageData clone = new StageData();
         clone.add("obsolete");
-        clone.replace(original.stages());
+        clone.copyFrom(original);
         assertEquals(1, original.clear());
         assertEquals(Collections.singleton("shared"), clone.stages());
     }

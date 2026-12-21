@@ -1,6 +1,5 @@
 package com.smd.gamestages.data;
 
-import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Locale;
@@ -15,6 +14,17 @@ public final class StageData {
 
     private final Set<String> stages = new HashSet<>();
     private final Set<String> view = Collections.unmodifiableSet(stages);
+    // An empty saved capability is authoritative after a player loses all stages.
+    private boolean initialized;
+    private boolean retryMigration;
+
+    public boolean needsMigration() {
+        return !initialized;
+    }
+
+    public void retryMigrationOnNextLoad() {
+        retryMigration = true;
+    }
 
     public static String normalize(String stage) {
         return stage.toLowerCase(Locale.ROOT);
@@ -25,6 +35,8 @@ public final class StageData {
     }
 
     public boolean add(String stage) {
+        initialized = true;
+        retryMigration = false;
         return stages.add(normalize(stage));
     }
 
@@ -33,14 +45,18 @@ public final class StageData {
     }
 
     public int clear() {
+        initialized = true;
+        retryMigration = false;
         int count = stages.size();
         stages.clear();
         return count;
     }
 
-    void replace(Collection<String> normalizedStages) {
+    void copyFrom(StageData original) {
         stages.clear();
-        stages.addAll(normalizedStages);
+        stages.addAll(original.stages);
+        initialized = original.initialized;
+        retryMigration = original.retryMigration;
     }
 
     NBTTagCompound save() {
@@ -50,14 +66,21 @@ public final class StageData {
         }
         NBTTagCompound tag = new NBTTagCompound();
         tag.setTag("Stages", list);
+        if (retryMigration) tag.setBoolean("RetryMigration", true);
         return tag;
     }
 
     void load(NBTTagCompound tag) {
-        NBTTagList list = tag.getTagList("Stages", NBT.TAG_STRING);
+        importStages(tag.getTagList("Stages", NBT.TAG_STRING));
+        initialized = !tag.getBoolean("RetryMigration") || !stages.isEmpty();
+    }
+
+    public void importStages(NBTTagList list) {
         stages.clear();
         for (int i = 0; i < list.tagCount(); i++) {
             add(list.getStringTagAt(i));
         }
+        initialized = true;
+        retryMigration = false;
     }
 }

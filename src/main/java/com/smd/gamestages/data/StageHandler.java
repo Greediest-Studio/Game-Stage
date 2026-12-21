@@ -31,7 +31,8 @@ public final class StageHandler {
     public static void clonePlayer(Clone event) {
         EntityPlayer player = event.getEntityPlayer();
         if (!player.world.isRemote && !(player instanceof FakePlayer)) {
-            player.getCapability(StageCapability.TYPE, null).replace(Stages.get(event.getOriginal()));
+            StageData original = event.getOriginal().getCapability(StageCapability.TYPE, null);
+            if (original != null) player.getCapability(StageCapability.TYPE, null).copyFrom(original);
         }
     }
 
