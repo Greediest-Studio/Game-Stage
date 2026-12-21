@@ -4,6 +4,6 @@
   "package": "com.smd.gamestages.mixin",
   "compatibilityLevel": "JAVA_8",
   "refmap": "${mixin_refmap}",
-  "client": ["client.ItemModelMesherMixin"],
+  "client": ["client.BlockModelShapesMixin", "client.ItemModelMesherMixin"],
   "injectors": {"defaultRequire": 1}
 }
