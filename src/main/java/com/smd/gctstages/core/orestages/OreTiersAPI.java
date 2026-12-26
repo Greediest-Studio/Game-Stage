@@ -1,10 +1,12 @@
 package com.smd.gctstages.core.orestages;
 
 import com.smd.gctstages.StageRegistry;
+import com.smd.gctstages.Stages;
 
 import com.smd.gctstages.GameStages;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
@@ -240,6 +242,16 @@ public final class OreTiersAPI {
     @Nullable
     public static Tuple<String, IBlockState> getStageInfo(@Nonnull IBlockState state) {
         return STATE_MAP.get(state);
+    }
+
+    /** Follow replacements until the player can see the state or no rule remains. */
+    public static IBlockState getVisibleState(EntityPlayer player, IBlockState state) {
+        Tuple<String, IBlockState> rule = getStageInfo(state);
+        while (rule != null && !Stages.has(player, rule.getFirst())) {
+            state = rule.getSecond();
+            rule = getStageInfo(state);
+        }
+        return state;
     }
 
     /**

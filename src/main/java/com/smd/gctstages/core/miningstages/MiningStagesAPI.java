@@ -3,6 +3,7 @@ package com.smd.gctstages.core.miningstages;
 import com.google.common.collect.TreeMultimap;
 import com.smd.gctstages.StageRegistry;
 import com.smd.gctstages.Stages;
+import com.smd.gctstages.core.orestages.OreTiersAPI;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.block.state.IBlockState;
@@ -27,6 +28,12 @@ public final class MiningStagesAPI {
     @Nullable
     public static String getMissingStage(@Nullable EntityPlayer player, IBlockState state) {
         if (REQUIRED.isEmpty() || player == null || player.isCreative()) return null;
+        return getMissingStageForVisibleState(player, OreTiersAPI.getVisibleState(player, state));
+    }
+
+    @Nullable
+    public static String getMissingStageForVisibleState(EntityPlayer player, IBlockState state) {
+        if (player.isCreative()) return null;
         Integer threshold = REQUIRED.keySet().floor(state.getBlock().getHarvestLevel(state));
         if (threshold == null) return null;
 

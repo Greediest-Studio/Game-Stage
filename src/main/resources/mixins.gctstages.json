@@ -4,7 +4,12 @@
   "package": "com.smd.gctstages.mixin",
   "compatibilityLevel": "JAVA_8",
   "refmap": "${mixin_refmap}",
-  "mixins": ["tconstruct.ContainerToolStationMixin", "tconstruct.SlotToolStationOutMixin"],
+  "mixins": [
+    "tconstruct.ContainerToolStationMixin",
+    "tconstruct.SlotToolStationOutMixin",
+    "theoneprobe.DefaultProbeInfoProviderMixin",
+    "theoneprobe.HarvestInfoToolsMixin"
+  ],
   "client": ["client.BlockModelShapesMixin", "client.ItemModelMesherMixin"],
   "injectors": {"defaultRequire": 1}
 }

@@ -5,15 +5,12 @@ import mcjty.theoneprobe.api.IProbeHitData;
 import mcjty.theoneprobe.api.ITheOneProbe;
 import mcjty.theoneprobe.apiimpl.providers.DefaultProbeInfoProvider;
 import mcjty.theoneprobe.config.Config;
-import com.smd.gctstages.Stages;
 import com.smd.gctstages.core.miningstages.MiningStagesAPI;
 import net.minecraft.util.text.TextFormatting;
-import com.smd.gctstages.core.orestages.OreTiersAPI;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
-import net.minecraft.util.Tuple;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
@@ -59,28 +56,19 @@ public class TOPCompatibility implements Function<ITheOneProbe, Void> {
     @Override
     public Void apply(ITheOneProbe input) {
         input.registerBlockDisplayOverride((mode, probeInfo, player, world, state, data) -> {
-            IBlockState checkState = state;
-            Tuple<String, IBlockState> stageInfo = OreTiersAPI.getStageInfo(checkState);
-            while (stageInfo != null) {
-                if (Stages.has(player, stageInfo.getFirst())) {
-                    break;
-                } else {
-                    checkState = stageInfo.getSecond();
-                    stageInfo = OreTiersAPI.getStageInfo(checkState);
-                }
-            }
+            // DefaultProbeInfoProviderMixin already resolved the visible state for this player.
             DefaultProbeInfoProvider.showStandardBlockInfo(
                     Config.getRealConfig(),
                     mode,
                     probeInfo,
-                    checkState,
-                    checkState.getBlock(),
+                    state,
+                    state.getBlock(),
                     world,
                     data.getPos(),
                     player,
-                    new ProbeHitDataWrapper(data, checkState, world, player)
+                    new ProbeHitDataWrapper(data, state, world, player)
             );
-            String missingStage = MiningStagesAPI.getMissingStage(player, state);
+            String missingStage = MiningStagesAPI.getMissingStageForVisibleState(player, state);
             if (missingStage != null) {
                 probeInfo.text(TextFormatting.RED + "{*gctstages.mining.blocked*} "
                         + TextFormatting.GOLD + missingStage);
