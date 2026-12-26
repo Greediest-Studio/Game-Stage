@@ -67,13 +67,13 @@ public final class BlockUtils {
 
         try {
 
-            return state.getBlock().getBlockHardness(state, world, pos);
+            return state.getBlockHardness(world, pos);
         }
 
         catch (final Exception e) {
 
-            LOGGER.trace("Error checking hardness for " + state.toString(), e);
-            // TODO better fallback code
+            LOGGER.trace("Error checking hardness for {}", state, e);
+
             return 99999f;
         }
     }

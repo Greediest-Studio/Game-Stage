@@ -1,5 +1,8 @@
 package com.smd.gctstages;
 
+import com.smd.gctstages.core.FlightStages;
+import com.smd.gctstages.integration.crafttweaker.StageEventExpansion;
+import com.smd.gctstages.integration.ftbquests.FTBQuestsCompat;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -7,6 +10,7 @@ import com.smd.gctstages.commands.CommandStageTree;
 import com.smd.gctstages.core.itemstages.ItemStages;
 import com.smd.gctstages.core.LootStages;
 import com.smd.gctstages.core.mobstages.MobStages;
+import com.smd.gctstages.core.miningstages.MiningStagesEventHandler;
 import com.smd.gctstages.core.orestages.OreTiersEventHandler;
 import com.smd.gctstages.data.StageCapability;
 import com.smd.gctstages.integration.baubles.PouchBaublesCompat;
@@ -49,18 +53,19 @@ public class GameStages {
         
         StageCapability.register();
         if (Loader.isModLoaded("ftbquests") && !Loader.isModLoaded("gamestages")) {
-            com.smd.gctstages.integration.ftbquests.FTBQuestsCompat.register();
-            Stages.questRefresh = com.smd.gctstages.integration.ftbquests.FTBQuestsCompat::refresh;
+            FTBQuestsCompat.register();
+            Stages.questRefresh = FTBQuestsCompat::refresh;
         }
         if (Loader.isModLoaded("crafttweaker")) {
-            MinecraftForge.EVENT_BUS.register(com.smd.gctstages.integration.crafttweaker.StageEventExpansion.class);
+            MinecraftForge.EVENT_BUS.register(StageEventExpansion.class);
         }
         Stages.applyFakePlayerConfig();
-        com.smd.gctstages.core.FlightStages.reload();
+        FlightStages.reload();
         
         LootConditionManager.registerCondition(new LootStages.Serializer());
         MobStages.register();
         MinecraftForge.EVENT_BUS.register(new ItemStages());
+        MinecraftForge.EVENT_BUS.register(new MiningStagesEventHandler());
         MinecraftForge.EVENT_BUS.register(new OreTiersEventHandler());
         proxy.preInit();
 

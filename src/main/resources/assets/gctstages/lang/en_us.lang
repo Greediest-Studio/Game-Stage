@@ -11,6 +11,7 @@ gctstages.tinker.part_material=Making %s parts
 gctstages.tinker.modify=Modifying tools
 gctstages.tinker.modifier=Applying %s
 gctstages.tinker.kit=Using a %s sharpening kit
+gctstages.mining.blocked=Mining locked, requires stage
 
 #Commands
 

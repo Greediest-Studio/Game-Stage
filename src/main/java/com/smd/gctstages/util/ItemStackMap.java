@@ -46,17 +46,7 @@ public class ItemStackMap<T> extends HashMap<ItemStack, T> {
     @Override
     public T remove (Object key) {
 
-        final Iterator<Map.Entry<ItemStack, T>> iterator = this.entrySet().iterator();
-
-        while (iterator.hasNext()) {
-
-            final Map.Entry<ItemStack, T> entry = iterator.next();
-
-            if (this.comparator.isValid(entry.getKey(), key)) {
-
-                iterator.remove();
-            }
-        }
+        this.entrySet().removeIf(entry -> this.comparator.isValid(entry.getKey(), key));
 
         return super.remove(key);
     }

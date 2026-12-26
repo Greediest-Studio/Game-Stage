@@ -11,6 +11,7 @@ gctstages.tinker.part_material=制作%s部件
 gctstages.tinker.modify=强化工具
 gctstages.tinker.modifier=添加「%s」强化
 gctstages.tinker.kit=使用%s磨制工具
+gctstages.mining.blocked=挖掘受限，需要阶段
 
 commands.gamestage.add.sender=已为 %2$s 解锁阶段 %1$s。
 commands.gamestage.add.target=你解锁了阶段 %s！

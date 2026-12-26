@@ -4,6 +4,7 @@ import com.smd.gctstages.StageRegistry;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.StringJoiner;
 import java.util.function.Consumer;
 
@@ -48,7 +49,7 @@ public class ItemStagesCrT {
     public static String[] getLiquidStages(ILiquidStack liquid) {
         return ItemStages.FLUID_STAGES.entries().stream()
                 .filter(entry -> entry.getValue().isFluidEqual(CraftTweakerMC.getLiquidStack(liquid)))
-                .map(entry -> entry.getKey()).distinct().toArray(String[]::new);
+                .map(Map.Entry::getKey).distinct().toArray(String[]::new);
     }
 
     @ZenMethod

@@ -30,7 +30,7 @@ public final class OreTiersAPI {
     public static final Map<IBlockState, Tuple<String, IBlockState>> STATE_MAP = new HashMap<>();
 
     static {
-        StageRegistry.track(() -> STATE_MAP.values().stream().map(value -> value.getFirst())
+        StageRegistry.track(() -> STATE_MAP.values().stream().map(Tuple::getFirst)
                 .collect(java.util.stream.Collectors.toSet()));
     }
 

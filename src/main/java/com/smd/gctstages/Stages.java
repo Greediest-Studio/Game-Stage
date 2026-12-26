@@ -10,6 +10,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 
 import com.smd.gctstages.config.Configuration;
 import com.smd.gctstages.data.StageCapability;
@@ -20,7 +21,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraftforge.common.util.FakePlayer;
 
 public final class Stages {
-    static java.util.function.Consumer<EntityPlayerMP> questRefresh;
+    static Consumer<EntityPlayerMP> questRefresh;
 
     private static volatile Map<String, Set<String>> fakeStages = Collections.emptyMap();
 

@@ -6,6 +6,8 @@ import mcjty.theoneprobe.api.ITheOneProbe;
 import mcjty.theoneprobe.apiimpl.providers.DefaultProbeInfoProvider;
 import mcjty.theoneprobe.config.Config;
 import com.smd.gctstages.Stages;
+import com.smd.gctstages.core.miningstages.MiningStagesAPI;
+import net.minecraft.util.text.TextFormatting;
 import com.smd.gctstages.core.orestages.OreTiersAPI;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
@@ -78,6 +80,11 @@ public class TOPCompatibility implements Function<ITheOneProbe, Void> {
                     player,
                     new ProbeHitDataWrapper(data, checkState, world, player)
             );
+            String missingStage = MiningStagesAPI.getMissingStage(player, state);
+            if (missingStage != null) {
+                probeInfo.text(TextFormatting.RED + "{*gctstages.mining.blocked*} "
+                        + TextFormatting.GOLD + missingStage);
+            }
             return true;
         });
         return null;
