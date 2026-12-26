@@ -4,6 +4,7 @@
   "package": "com.smd.gctstages.mixin",
   "compatibilityLevel": "JAVA_8",
   "refmap": "${mixin_refmap}",
+  "mixins": ["tconstruct.ContainerToolStationMixin", "tconstruct.SlotToolStationOutMixin"],
   "client": ["client.BlockModelShapesMixin", "client.ItemModelMesherMixin"],
   "injectors": {"defaultRequire": 1}
 }

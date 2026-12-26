@@ -1,10 +1,13 @@
 package com.smd.gctstages.integration.tconstruct;
 
-import com.smd.gctstages.Stages;
 import com.smd.gctstages.GameStages;
+import com.smd.gctstages.Stages;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.inventory.IInventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
@@ -18,6 +21,8 @@ import slimeknights.tconstruct.library.materials.Material;
 import slimeknights.tconstruct.library.modifiers.IModifier;
 import slimeknights.tconstruct.library.utils.TagUtil;
 import slimeknights.tconstruct.library.utils.TinkerUtil;
+import slimeknights.tconstruct.tools.TinkerTools;
+import slimeknights.tconstruct.tools.modifiers.ModFortify;
 
 public final class TinkerStages {
 
@@ -28,96 +33,69 @@ public final class TinkerStages {
     }
 
     @SubscribeEvent
-    public void onToolCrafted (ToolCraftingEvent event) {
+    public void onToolCrafted(ToolCraftingEvent event) {
+        TinkerRequirements requirements = new TinkerRequirements(Stages.get(event.getPlayer()));
+        requirements.require(TinkerStageRules.GENERAL_CRAFTING_STAGES, "gctstages.tinker.craft");
+        ItemStack tool = event.getItemStack();
+        requirements.require(TinkerStageRules.TOOL_CRAFTING_STAGES.get(getItemId(tool)),
+                "gctstages.tinker.craft_tool", tool::getDisplayName);
+        checkParts(requirements, event.getToolParts());
+        requirements.cancelIfMissing(event);
+    }
 
-        final String itemId = getItemId(event.getItemStack());
+    @SubscribeEvent
+    public void onToolPartSwap(ToolPartReplaceEvent event) {
+        TinkerRequirements requirements = new TinkerRequirements(Stages.get(event.getPlayer()));
+        requirements.require(TinkerStageRules.GENERAL_PART_REPLACING_STAGES, "gctstages.tinker.swap");
+        checkParts(requirements, event.getToolParts());
+        requirements.cancelIfMissing(event);
+    }
 
-        if (!TinkerStageRules.GENERAL_CRAFTING_STAGES.isEmpty() && !Stages.any(event.getPlayer(), TinkerStageRules.GENERAL_CRAFTING_STAGES)) {
-
-            event.setCanceled("You can not craft any Tinkers Construct tools at this time. Further progression is needed.");
-            return;
-        }
-
-        if (TinkerStageRules.TOOL_CRAFTING_STAGES.containsKey(itemId) && !Stages.any(event.getPlayer(), TinkerStageRules.TOOL_CRAFTING_STAGES.get(itemId))) {
-
-            event.setCanceled("You can not craft the " + event.getItemStack().getDisplayName() + " at this time. Further progression is needed.");
-            return;
-        }
-
-        for (final ItemStack part : event.getToolParts()) {
-
-            if (!part.isEmpty()) {
-
-                final Material material = TinkerUtil.getMaterialFromStack(part);
-
-                if (TinkerStageRules.TOOL_MATERIAL_STAGES.containsKey(material.identifier) && !Stages.any(event.getPlayer(), TinkerStageRules.TOOL_MATERIAL_STAGES.get(material.identifier))) {
-
-                    event.setCanceled("You can not use the " + part.getDisplayName() + " in tools yet. Further progression is needed for " + material.getLocalizedName() + " tools.");
-                    return;
-                }
-            }
+    private static void checkParts(TinkerRequirements requirements, Iterable<ItemStack> parts) {
+        for (ItemStack part : parts) {
+            if (part.isEmpty()) continue;
+            Material material = TinkerUtil.getMaterialFromStack(part);
+            requirements.require(TinkerStageRules.TOOL_MATERIAL_STAGES.get(material.identifier),
+                    "gctstages.tinker.material", material::getLocalizedName);
         }
     }
 
     @SubscribeEvent
-    public void onToolPartSwap (ToolPartReplaceEvent event) {
-
-        if (!TinkerStageRules.GENERAL_PART_REPLACING_STAGES.isEmpty() && !Stages.any(event.getPlayer(), TinkerStageRules.GENERAL_PART_REPLACING_STAGES)) {
-
-            event.setCanceled("You can not swap any tool parts at this time. Further progression is needed.");
-            return;
-        }
-
-        for (final ItemStack part : event.getToolParts()) {
-
-            if (!part.isEmpty()) {
-
-                final Material material = TinkerUtil.getMaterialFromStack(part);
-
-                if (TinkerStageRules.TOOL_MATERIAL_STAGES.containsKey(material.identifier) && !Stages.any(event.getPlayer(), TinkerStageRules.TOOL_MATERIAL_STAGES.get(material.identifier))) {
-
-                    event.setCanceled("You can not use the " + part.getDisplayName() + " for tools yet. Further progression is needed.");
-                    return;
-                }
-            }
-        }
+    public void onToolPartCrafted(ToolPartCraftingEvent event) {
+        TinkerRequirements requirements = new TinkerRequirements(Stages.get(event.getPlayer()));
+        requirements.require(TinkerStageRules.GENERAL_PART_BUILDING_STAGES, "gctstages.tinker.build_part");
+        Material material = TinkerUtil.getMaterialFromStack(event.getItemStack());
+        requirements.require(TinkerStageRules.TOOL_MATERIAL_STAGES.get(material.identifier),
+                "gctstages.tinker.part_material", material::getLocalizedName);
+        requirements.cancelIfMissing(event);
     }
 
     @SubscribeEvent
-    public void onToolPartCrafted (ToolPartCraftingEvent event) {
-
-        final Material material = TinkerUtil.getMaterialFromStack(event.getItemStack());
-
-        if (!TinkerStageRules.GENERAL_PART_BUILDING_STAGES.isEmpty() && !Stages.any(event.getPlayer(), TinkerStageRules.GENERAL_PART_BUILDING_STAGES)) {
-
-            event.setCanceled("You can not build any tool parts at this time. Further progression is needed.");
-            return;
+    public void onToolModified(ToolModifyEvent event) {
+        TinkerRequirements requirements = new TinkerRequirements(Stages.get(event.getPlayer()));
+        requirements.require(TinkerStageRules.GENERAL_MODIFIER_STAGES, "gctstages.tinker.modify");
+        for (IModifier modifier : event.getModifiers()) {
+            if (modifier instanceof ModFortify) {
+                requirements.checkKit(((ModFortify) modifier).material.identifier);
+            }
+            requirements.require(TinkerStageRules.TOOL_MODIFIER_STAGES.get(modifier.getIdentifier()),
+                    "gctstages.tinker.modifier", modifier::getLocalizedName);
         }
-
-        if (TinkerStageRules.TOOL_MATERIAL_STAGES.containsKey(material.identifier) && !Stages.any(event.getPlayer(), TinkerStageRules.TOOL_MATERIAL_STAGES.get(material.identifier))) {
-
-            event.setCanceled("You can not make parts from " + material.getLocalizedName() + " yet. Further progression is needed.");
-            return;
-        }
+        requirements.cancelIfMissing(event);
     }
 
-    @SubscribeEvent
-    public void onToolModified (ToolModifyEvent event) {
-
-        if (!TinkerStageRules.GENERAL_MODIFIER_STAGES.isEmpty() && !Stages.any(event.getPlayer(), TinkerStageRules.GENERAL_MODIFIER_STAGES)) {
-
-            event.setCanceled("You can not apply any tool modifiers at this time. Further progression is needed.");
-            return;
-        }
-
-        for (final IModifier modifier : event.getModifiers()) {
-
-            if (TinkerStageRules.TOOL_MODIFIER_STAGES.containsKey(modifier.getIdentifier()) && !Stages.any(event.getPlayer(), TinkerStageRules.TOOL_MODIFIER_STAGES.get(modifier.getIdentifier()))) {
-
-                event.setCanceled("You can not apply the " + modifier.getLocalizedName() + " modifier at this time. Further progression is needed.");
-                return;
+    // Repairs do not fire ToolModifyEvent. Slot zero holds the tool itself.
+    @Nullable
+    public static ITextComponent checkStationKits(EntityPlayer player, IInventory station) {
+        if (TinkerStageRules.TOOL_MATERIAL_STAGES.isEmpty()) return null;
+        TinkerRequirements requirements = new TinkerRequirements(Stages.get(player));
+        for (int i = 1; i < station.getSizeInventory(); i++) {
+            ItemStack input = station.getStackInSlot(i);
+            if (!input.isEmpty() && input.getItem() == TinkerTools.sharpeningKit) {
+                requirements.checkKit(TinkerUtil.getMaterialFromStack(input).identifier);
             }
         }
+        return requirements.message();
     }
 
     @SubscribeEvent

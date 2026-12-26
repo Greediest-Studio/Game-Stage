@@ -1,4 +1,17 @@
 gctstages.flight.denied=当前无法飞行。
+
+gctstages.tinker.required=%1$s需要解锁阶段「%2$s」。
+gctstages.tinker.required_any=%1$s需要解锁以下任一阶段：%2$s。
+gctstages.tinker.craft=制作工具
+gctstages.tinker.craft_tool=制作%s
+gctstages.tinker.swap=替换工具部件
+gctstages.tinker.material=使用%s部件
+gctstages.tinker.build_part=制作工具部件
+gctstages.tinker.part_material=制作%s部件
+gctstages.tinker.modify=强化工具
+gctstages.tinker.modifier=添加「%s」强化
+gctstages.tinker.kit=使用%s磨制工具
+
 commands.gamestage.add.sender=已为 %2$s 解锁阶段 %1$s。
 commands.gamestage.add.target=你解锁了阶段 %s！
 commands.gamestage.remove.sender=已为 %2$s 移除阶段 %1$s。

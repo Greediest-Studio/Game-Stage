@@ -1,4 +1,17 @@
 gctstages.flight.denied=Flight is restricted here.
+
+gctstages.tinker.required=%1$s requires stage %2$s.
+gctstages.tinker.required_any=%1$s requires any one of these stages: %2$s.
+gctstages.tinker.craft=Crafting tools
+gctstages.tinker.craft_tool=Crafting %s
+gctstages.tinker.swap=Replacing tool parts
+gctstages.tinker.material=Using %s parts
+gctstages.tinker.build_part=Making tool parts
+gctstages.tinker.part_material=Making %s parts
+gctstages.tinker.modify=Modifying tools
+gctstages.tinker.modifier=Applying %s
+gctstages.tinker.kit=Using a %s sharpening kit
+
 #Commands
 
 commands.gamestage.add.sender=Stage %s unlocked for %s!
